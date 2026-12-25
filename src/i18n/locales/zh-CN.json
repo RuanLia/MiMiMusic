@@ -662,19 +662,10 @@
         "end": "没有更多评论了",
         "expand": "展开全文",
         "collapse": "收起",
-        "showReplies": {
-            "other": "查看 {count} 条回复"
-        },
-        "hideReplies": {
-            "other": "收起回复"
-        },
-        "moreRepliesOmitted": {
-            "other": "还有 {count} 条回复未展示"
-        },
+        "showReplies": "查看回复",
+        "hideReplies": "收起回复",
+        "moreRepliesOmitted": "部分回复未显示",
         "a11y": {
-            "likes": {
-                "other": "{count} 个赞"
-            },
             "comment": "{nickName} 的评论",
             "reply": "{nickName} 的回复"
         }
@@ -765,7 +756,7 @@
         "sources": "来源",
         "noResults": "没有找到相关结果",
         "noSource": "没有可用的搜索来源",
-        "noSourceHint": "启用支持当前类型的插件后再试",
+        "noSourceHint": "从首页左上角菜单进入「插件管理」，启用支持当前搜索类型的插件",
         "clearHistoryConfirm": {
             "title": "清空搜索历史",
             "message": "确定清空搜索历史吗？"
@@ -810,6 +801,56 @@
         "toastUncaught": "出错了，可在「关于 → 错误日志」查看详情"
     },
     "home": {
+        "discovery": {
+            "search": "按音源搜索歌曲、歌单、歌手",
+            "playlists": "推荐歌单",
+            "charts": "榜单",
+            "playlistsHint": "来自音源插件，轻点歌单回到音乐页播放。",
+            "chartsHint": "榜单由音源插件提供，轻点即可播放。",
+            "seeAll": "查看全部",
+            "details": "详情",
+            "noSource": "在左上角菜单的「插件管理」中添加或启用支持此功能的音源。",
+            "empty": "音源暂无内容，可在「我的」中播放本地音乐。",
+            "noTracks": "暂无可播放的歌曲"
+        },
+        "mine": {
+            "stats": "最近播放 {recent} · 我喜欢 {liked}",
+            "playlists": "歌单",
+            "downloads": "下载",
+            "history": "历史播放",
+            "local": "本地音乐",
+            "created": "创建的歌单",
+            "import": "导入",
+            "create": "创建",
+            "manage": "管理",
+            "managePlaylists": "歌单管理",
+            "manageHistory": "管理历史播放",
+            "manageLocal": "管理本地音乐",
+            "liked": "我喜欢的音乐",
+            "localHint": "本地文件与扫描添加的歌曲",
+            "importPlaylist": "导入外部歌单",
+            "importHint": "使用分享链接或歌单 ID 导入",
+            "details": "详情",
+            "noPlaylists": "还没有创建歌单",
+            "noLocal": "还没有本地音乐",
+            "localGuide": "打开本地音乐，扫描设备上的歌曲。"
+        },
+        "nav": { "discover": "发现", "music": "音乐", "mine": "我的" },
+        "mode": { "queue": "顺序", "shuffle": "随机", "loop": "单曲", "list": "队列" },
+        "feed": {
+            "queueName": "当前队列 · {name}",
+            "like": "喜欢",
+            "fullLyrics": "全屏",
+            "collapseLyrics": "收起",
+            "recent": "最近播放",
+            "discover": "推荐歌单",
+            "chart": "榜单",
+            "empty": "选一首歌开始听",
+            "noPlugins": "从本地音乐选歌，或在左上角菜单的「插件管理」中添加音源。",
+            "pickSource": "从歌单、榜单或最近播放中选择歌曲。",
+            "swipe": "上滑换一首",
+            "local": "本地"
+        },
         "searchPrompt": "搜索音乐",
         "playlists": {
             "local": "我的",
@@ -820,6 +861,7 @@
             "batchManage": "批量管理"
         },
         "drawer": {
+            "badge": "永久SVIP",
             "theme": "主题",
             "language": "语言",
             "settings": "设置",
@@ -829,6 +871,9 @@
         "a11y": {
             "closeDrawer": "关闭菜单",
             "openDrawer": "打开菜单",
+            "coverGestures": "单击播放或暂停，双击加入我喜欢，上下滑动切歌",
+            "openLyrics": "查看全屏歌词",
+            "closeLyrics": "收起歌词，返回封面",
             "createPlaylist": "新建歌单",
             "openHistory": "打开播放历史",
             "openLocalMusic": "打开本地音乐",
@@ -1238,7 +1283,7 @@
     },
     "pluginSourcePager": {
         "noSource": "暂无可用音源",
-        "noSourceHint": "启用相关插件后，内容会显示在这里"
+        "noSourceHint": "从首页左上角菜单进入「插件管理」，启用提供此内容的插件"
     },
     "pluginManager": {
         "capability": {
@@ -1412,6 +1457,7 @@
         "downloadAddress": "下载地址 {number}"
     },
     "about": {
+        "basedOn": "基于 MusicFree Android 1.0.2",
         "versionCopied": "已复制版本信息",
         "section": {
             "author": "作者",
@@ -1694,6 +1740,16 @@
         "testTimedOut": "连接超时：服务器一直没有响应，检查地址、端口与网络后再试。仍可保存配置"
     },
     "settings": {
+        "profile": {
+            "section": "个性化",
+            "chooseAvatar": "选择头像",
+            "resetAvatar": "恢复默认头像",
+            "name": "音乐名称",
+            "hint": "头像和名称仅保存在本机。名称留空时，保存后恢复为「{name}」。",
+            "badgeHint": "仅作个人展示，不提供会员权益。",
+            "pickFailed": "无法读取图片，请换一张试试",
+            "saveFailed": "个性化设置保存失败，请重试"
+        },
         "title": "设置",
         "a11y": {
             "choiceValue": "{label}：{value}"

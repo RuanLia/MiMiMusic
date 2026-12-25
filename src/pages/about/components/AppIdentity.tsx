@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Text } from '@/components/ui/Text';
+import { useConfig } from '@/core/config';
 import { layout, opacity, radius, space } from '@/design';
 import { useOrientation } from '@/hooks/useOrientation';
 import { useT } from '@/i18n';
@@ -14,7 +15,7 @@ import { appVersion } from '@/infra/device';
 
 import { useCheckUpdate } from '../hooks/useCheckUpdate';
 
-/** 产品名不进 i18n：它是标识本身，任何语言下都读作 MusicFree */
+/** 复制版本时保留原项目标识，方便报障。 */
 const APP_NAME = 'MusicFree';
 
 /** 应用图标边长（dp）：全页最大的图形元素，与作者头像 40 拉开主次 */
@@ -30,6 +31,7 @@ const APP_ICON_SIZE_LANDSCAPE = 56;
  */
 export function AppIdentity() {
     const t = useT();
+    const displayName = useConfig('app.displayName');
     const landscape = useOrientation() === 'landscape';
     const iconSize = landscape ? APP_ICON_SIZE_LANDSCAPE : APP_ICON_SIZE;
     const { checking, checkUpdate } = useCheckUpdate();
@@ -54,8 +56,11 @@ export function AppIdentity() {
                 pointerEvents="none"
             />
             <View style={landscape ? styles.textsLandscape : styles.texts}>
-                <Text size="xl" weight="bold">
-                    {APP_NAME}
+                <Text size="xl" weight="bold" numberOfLines={1}>
+                    {displayName}
+                </Text>
+                <Text size="sm" color="textSecondary">
+                    {t('about.basedOn')}
                 </Text>
                 <Pressable
                     onPress={copyVersion}

@@ -19,9 +19,16 @@ import { isQualityKey } from '@/utils/media';
 import type { Locale } from '@/i18n';
 import type { FloatingLyricMode, QualityKey } from '@/types';
 
+export const DEFAULT_DISPLAY_NAME = '青青音乐';
+export const DISPLAY_NAME_MAX_LENGTH = 20;
+
 export interface ConfigSchema {
     /** 界面语言；未设 = 跟随 i18n 默认（zh-CN） */
     'app.language': Locale;
+    /** 仅在本机显示的音乐名称 */
+    'app.displayName': string;
+    /** 头像私有目录下的直属文件名，不进备份白名单 */
+    'app.avatarPath': string;
     /** 插件订阅源列表（干净数组存储；读时兼容 legacy 双重编码字符串，见 core/plugin getSubscriptions） */
     'plugin.subscribeUrl': { name: string; url: string }[];
     /** 允许旧版本插件覆盖新版本插件（关 = 已装版本更新时拒装）；legacy 冻结键，其原意即此 */
@@ -205,6 +212,7 @@ export interface IConfig {
  * 无合理默认的项（如 plugin.subscribeUrl）不列，读时回 undefined
  */
 export const configDefaults: Partial<ConfigSchema> = {
+    'app.displayName': DEFAULT_DISPLAY_NAME,
     'basic.autoUpdatePlugin': false,
     'basic.notCheckPluginVersion': false,
     'plugin.ignoreAppVersion': false,
@@ -288,6 +296,14 @@ const isUnitInterval = numberInRange(0, 1);
  */
 export const configRules = {
     'app.language': oneOf('zh-CN', 'zh-TW', 'en-US'),
+    'app.displayName': (value: unknown): value is string =>
+        isNonEmptyString(value) &&
+        value.length <= DISPLAY_NAME_MAX_LENGTH &&
+        value === value.trim() &&
+        !/[\r\n]/.test(value),
+    'app.avatarPath': stringMatching(
+        /^avatar-[a-f0-9]{32}(?:\.[a-z0-9]{1,8})?$/,
+    ),
     'plugin.subscribeUrl': (
         value: unknown,
     ): value is ConfigSchema['plugin.subscribeUrl'] =>

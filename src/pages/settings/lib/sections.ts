@@ -13,12 +13,14 @@ import { PermissionSection } from '../components/PermissionSection';
 import { PlaybackSection } from '../components/PlaybackSection';
 import { PlaylistHistorySection } from '../components/PlaylistHistorySection';
 import { PluginSection } from '../components/PluginSection';
+import { ProfileSection } from '../components/ProfileSection';
 
 import type { IconName } from '@/components/ui/icons.generated';
 import type { PlainKey } from '@/i18n';
 import type { ComponentType } from 'react';
 
 export type SettingsSectionKey =
+    | 'profile'
     | 'playback'
     | 'download'
     | 'lyric'
@@ -44,7 +46,7 @@ export interface SettingsSection {
     visible: boolean;
 }
 
-/** 首个分区：横屏目录的默认选中项，也是选中项在当前平台不可见时的回落 */
+/** 横屏目录的默认选中项，也是选中项在当前平台不可见时的回落 */
 export const PLAYBACK_SECTION: SettingsSection = {
     key: 'playback',
     titleKey: 'settings.playback.section',
@@ -58,6 +60,13 @@ export const PLAYBACK_SECTION: SettingsSection = {
  * 顺序即产品决策，别按字母重排
  */
 export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
+    {
+        key: 'profile',
+        titleKey: 'settings.profile.section',
+        icon: 'user-round',
+        Component: ProfileSection,
+        visible: true,
+    },
     PLAYBACK_SECTION,
     {
         key: 'download',

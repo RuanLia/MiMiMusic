@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native';
 import {
     useCallback,
     useEffect,
@@ -210,7 +209,6 @@ export function PluginSourcePager({
     renderSource,
 }: PluginSourcePagerProps) {
     const t = useT();
-    const navigation = useNavigation();
     const { width } = useWindowDimensions();
 
     const withMethods = usePluginsWithMethods(methods);
@@ -283,10 +281,6 @@ export function PluginSourcePager({
                 icon="list-music"
                 title={t('pluginSourcePager.noSource')}
                 description={t('pluginSourcePager.noSourceHint')}
-                action={{
-                    label: t('common.managePlugins'),
-                    onPress: () => navigation.navigate('PluginManager'),
-                }}
                 style={styles.fill}
             />
         );

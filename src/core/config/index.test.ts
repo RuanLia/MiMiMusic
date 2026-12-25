@@ -10,6 +10,9 @@ import type { ConfigKey } from './types';
 const mockStored = new Map<string, unknown>();
 
 // config/index.ts 模块级会建 MMKV store，且 hooks 依赖 useMMKVObject —— 给最小替身
+jest.mock('@dr.pogodin/react-native-fs', () => ({
+    DocumentDirectoryPath: '/documents',
+}));
 jest.mock('react-native-mmkv', () => ({
     useMMKVObject: (key: string) => [mockStored.get(key)],
 }));

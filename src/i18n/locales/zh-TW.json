@@ -662,19 +662,10 @@
         "end": "沒有更多評論了",
         "expand": "展開全文",
         "collapse": "收合",
-        "showReplies": {
-            "other": "查看 {count} 則回覆"
-        },
-        "hideReplies": {
-            "other": "收合回覆"
-        },
-        "moreRepliesOmitted": {
-            "other": "還有 {count} 則回覆未顯示"
-        },
+        "showReplies": "查看回覆",
+        "hideReplies": "收合回覆",
+        "moreRepliesOmitted": "部分回覆未顯示",
         "a11y": {
-            "likes": {
-                "other": "{count} 個讚"
-            },
             "comment": "{nickName} 的評論",
             "reply": "{nickName} 的回覆"
         }
@@ -765,7 +756,7 @@
         "sources": "來源",
         "noResults": "沒有找到相關結果",
         "noSource": "沒有可用的搜尋來源",
-        "noSourceHint": "啟用支援目前類型的插件後再試",
+        "noSourceHint": "從首頁左上角選單進入「插件管理」，啟用支援目前搜尋類型的插件",
         "clearHistoryConfirm": {
             "title": "清空搜尋紀錄",
             "message": "確定清空搜尋紀錄嗎？"
@@ -810,6 +801,56 @@
         "toastUncaught": "出錯了，可在「關於 → 錯誤日誌」查看詳情"
     },
     "home": {
+        "discovery": {
+            "search": "依音源搜尋歌曲、歌單、歌手",
+            "playlists": "推薦歌單",
+            "charts": "排行榜",
+            "playlistsHint": "來自音源插件，輕點歌單回到音樂頁播放。",
+            "chartsHint": "排行榜由音源插件提供，輕點即可播放。",
+            "seeAll": "查看全部",
+            "details": "詳情",
+            "noSource": "請在左上角選單的「插件管理」中新增或啟用支援此功能的音源。",
+            "empty": "音源暫無內容，可在「我的」中播放本機音樂。",
+            "noTracks": "暫無可播放的歌曲"
+        },
+        "mine": {
+            "stats": "最近播放 {recent} · 我喜歡 {liked}",
+            "playlists": "歌單",
+            "downloads": "下載",
+            "history": "播放紀錄",
+            "local": "本機音樂",
+            "created": "建立的歌單",
+            "import": "匯入",
+            "create": "建立",
+            "manage": "管理",
+            "managePlaylists": "歌單管理",
+            "manageHistory": "管理播放紀錄",
+            "manageLocal": "管理本機音樂",
+            "liked": "我喜歡的音樂",
+            "localHint": "本機檔案與掃描加入的歌曲",
+            "importPlaylist": "匯入外部歌單",
+            "importHint": "使用分享連結或歌單 ID 匯入",
+            "details": "詳情",
+            "noPlaylists": "還沒有建立歌單",
+            "noLocal": "還沒有本機音樂",
+            "localGuide": "開啟本機音樂，掃描裝置上的歌曲。"
+        },
+        "nav": { "discover": "探索", "music": "音樂", "mine": "我的" },
+        "mode": { "queue": "順序", "shuffle": "隨機", "loop": "單曲", "list": "佇列" },
+        "feed": {
+            "queueName": "目前佇列 · {name}",
+            "like": "喜歡",
+            "fullLyrics": "全螢幕",
+            "collapseLyrics": "收起",
+            "recent": "最近播放",
+            "discover": "推薦歌單",
+            "chart": "榜單",
+            "empty": "選一首歌開始聽",
+            "noPlugins": "從本機音樂選歌，或在左上角選單的「插件管理」中新增音源。",
+            "pickSource": "從歌單、榜單或最近播放中選擇歌曲。",
+            "swipe": "上滑換一首",
+            "local": "本機"
+        },
         "searchPrompt": "搜尋音樂",
         "playlists": {
             "local": "我的",
@@ -820,6 +861,7 @@
             "batchManage": "批量管理"
         },
         "drawer": {
+            "badge": "永久SVIP",
             "theme": "主題",
             "language": "語言",
             "settings": "設定",
@@ -829,6 +871,9 @@
         "a11y": {
             "closeDrawer": "關閉選單",
             "openDrawer": "開啟選單",
+            "coverGestures": "點一下播放或暫停，點兩下加入我喜歡，上下滑動切歌",
+            "openLyrics": "檢視全螢幕歌詞",
+            "closeLyrics": "收起歌詞，返回封面",
             "createPlaylist": "建立歌單",
             "openHistory": "開啟播放紀錄",
             "openLocalMusic": "開啟本機音樂",
@@ -1238,7 +1283,7 @@
     },
     "pluginSourcePager": {
         "noSource": "暫無可用音源",
-        "noSourceHint": "啟用相關插件後，內容會顯示在這裡"
+        "noSourceHint": "從首頁左上角選單進入「插件管理」，啟用提供此內容的插件"
     },
     "pluginManager": {
         "capability": {
@@ -1412,6 +1457,7 @@
         "downloadAddress": "下載地址 {number}"
     },
     "about": {
+        "basedOn": "基於 MusicFree Android 1.0.2",
         "versionCopied": "已複製版本資訊",
         "section": {
             "author": "作者",
@@ -1694,6 +1740,16 @@
         "testTimedOut": "連線逾時：伺服器一直沒有回應，檢查網址、通訊埠與網路後再試。仍可儲存設定"
     },
     "settings": {
+        "profile": {
+            "section": "個人化",
+            "chooseAvatar": "選擇頭像",
+            "resetAvatar": "恢復預設頭像",
+            "name": "音樂名稱",
+            "hint": "頭像和名稱僅儲存在本機。名稱留空時，儲存後恢復為「{name}」。",
+            "badgeHint": "僅供個人展示，不提供會員權益。",
+            "pickFailed": "無法讀取圖片，請換一張試試",
+            "saveFailed": "個人化設定儲存失敗，請重試"
+        },
         "title": "設定",
         "a11y": {
             "choiceValue": "{label}：{value}"

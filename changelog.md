@@ -6,12 +6,26 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 支持在首页上下滑动切歌，双击封面加入我喜欢
+- 支持在首页点开全屏歌词，点歌词跳到对应位置
+- 支持在设置里自定义侧边栏头像和名称
+
 ### 变更
 
+- 调整底部导航为发现、音乐和我的，打开应用直接进入音乐页
 - 优化了关闭移动网络播放后的提示，可以直接跳到设置开启（#784）
+
+### Added
+
+- Swipe vertically to change songs or double-tap the cover to favorite a song on the home screen
+- Tap lyrics on the home screen to expand them, then tap a line to seek
+- Custom avatar and display name for the sidebar
 
 ### Changed
 
+- Discover, Music and Mine are now in the bottom bar, with Music opening by default
 - Clearer message when mobile data playback is off, with a button to open Settings (#784)
 
 ## [1.0.2] - 2026-12-20

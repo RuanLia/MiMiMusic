@@ -22,17 +22,13 @@ const FALLBACK_ICON_SIZE = 76;
 export function ArtistSidePane({ profile }: { profile: ArtistProfile }) {
     const t = useT();
     const colors = useColors();
-    const { name, avatar, fans, worksNum, description } = profile;
+    const { name, avatar, worksNum, description } = profile;
     const [failedAvatar, setFailedAvatar] = useState<string>();
     const showAvatarImage = avatar !== undefined && failedAvatar !== avatar;
-    const facts = [
-        fans != null ? t('artistDetail.fansCount', { count: fans }) : null,
+    const facts =
         worksNum != null
             ? t('artistDetail.worksCount', { count: worksNum })
-            : null,
-    ]
-        .filter(Boolean)
-        .join(' · ');
+            : null;
     return (
         <View
             style={[

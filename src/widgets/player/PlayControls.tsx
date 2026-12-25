@@ -6,6 +6,7 @@ import { usePressAnimation } from '@/components/hooks/usePressAnimation';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { Spinner } from '@/components/ui/Spinner';
+import { Text } from '@/components/ui/Text';
 import {
     PlaybackState,
     RepeatMode,
@@ -13,7 +14,7 @@ import {
     usePlaybackState,
     useRepeatMode,
 } from '@/core/player';
-import { pressScale, useColors } from '@/design';
+import { borderWidth, layout, pressScale, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { showPlayQueuePanel } from '@/widgets/overlays/PlayQueuePanel';
 
@@ -22,7 +23,7 @@ import {
     PLAYER_PLAY_SIZE_DENSE,
     PLAYER_PLAY_SIZE_REGULAR,
     playControlsMinWidth,
-} from '../lib/layout';
+} from './controlGeometry';
 
 import type { IconName } from '@/components/ui/icons.generated';
 import type { LayoutChangeEvent, ViewStyle } from 'react-native';
@@ -76,12 +77,14 @@ function circle(size: number): ViewStyle {
 /** 主播放/暂停键：暖橙实心圆，唯一强调焦点 */
 function PlayButton({
     inPlayback,
+    monochrome,
     busy,
     label,
     scale,
     onPress,
 }: {
     inPlayback: boolean;
+    monochrome: boolean;
     busy: boolean;
     label: string;
     scale: PlayControlsScale;
@@ -104,23 +107,25 @@ function PlayButton({
                 style={[
                     styles.play,
                     PLAY_SHAPE[scale],
-                    {
-                        backgroundColor: colors.coverAccentStrong,
-                        shadowColor: colors.coverAccentStrong,
-                    },
+                    monochrome
+                        ? [styles.outline, { borderColor: colors.coverText }]
+                        : {
+                              backgroundColor: colors.coverAccentStrong,
+                              shadowColor: colors.coverAccentStrong,
+                          },
                     animatedStyle,
                 ]}
             >
                 {busy ? (
                     <Spinner
                         size={PLAY_SPINNER_SIZE[scale]}
-                        color="onCoverAccentStrong"
+                        color={monochrome ? 'coverText' : 'onCoverAccentStrong'}
                     />
                 ) : (
                     <Icon
                         name={inPlayback ? 'pause' : 'play'}
                         size={PLAY_ICON_SIZE[scale]}
-                        color="onCoverAccentStrong"
+                        color={monochrome ? 'coverText' : 'onCoverAccentStrong'}
                     />
                 )}
             </Animated.View>
@@ -131,9 +136,11 @@ function PlayButton({
 /** 播放控制：循环 · 上一首 · 播放/暂停 · 下一首 · 队列 */
 export const PlayControls = memo(function PlayControlsBase({
     scale = 'regular',
+    monochrome = false,
 }: {
     /** 主播放键档位（默认 regular = 竖屏 64） */
     scale?: PlayControlsScale;
+    monochrome?: boolean;
 }) {
     const t = useT();
     const state = usePlaybackState();
@@ -162,7 +169,30 @@ export const PlayControls = memo(function PlayControlsBase({
 
     return (
         <View style={styles.row} onLayout={onRowLayout}>
-            {tight ? null : (
+            {monochrome ? (
+                <Pressable
+                    style={styles.labeled}
+                    accessibilityRole="button"
+                    accessibilityLabel={t(
+                        `media.repeatMode.${REPEAT_KEY[repeatMode]}`,
+                    )}
+                    onPress={() => player.toggleRepeatMode().catch(() => {})}
+                >
+                    <Icon
+                        name={REPEAT_ICON[repeatMode]}
+                        size="lg"
+                        color="coverText"
+                    />
+                    <Text
+                        color="coverTextSecondary"
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        size="xs"
+                    >
+                        {t(`home.mode.${REPEAT_KEY[repeatMode]}`)}
+                    </Text>
+                </Pressable>
+            ) : tight ? null : (
                 <IconButton
                     icon={REPEAT_ICON[repeatMode]}
                     size="lg"
@@ -184,6 +214,7 @@ export const PlayControls = memo(function PlayControlsBase({
             />
             <PlayButton
                 inPlayback={inPlayback}
+                monochrome={monochrome}
                 busy={busy}
                 scale={scale}
                 label={
@@ -206,19 +237,44 @@ export const PlayControls = memo(function PlayControlsBase({
                 accessibilityLabel={t('musicDetail.a11y.next')}
                 onPress={() => player.skipToNext().catch(() => {})}
             />
-            <IconButton
-                icon="list-music"
-                size="lg"
-                tone="coverTextSecondary"
-                edgeAlign="end"
-                accessibilityLabel={t('musicDetail.a11y.queue')}
-                onPress={() => showPlayQueuePanel()}
-            />
+            {monochrome ? (
+                <Pressable
+                    style={styles.labeled}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('musicDetail.a11y.queue')}
+                    onPress={() => showPlayQueuePanel()}
+                >
+                    <Icon name="list-music" size="lg" color="coverText" />
+                    <Text size="xs" color="coverTextSecondary">
+                        {t('home.mode.list')}
+                    </Text>
+                </Pressable>
+            ) : (
+                <IconButton
+                    icon="list-music"
+                    size="lg"
+                    tone="coverTextSecondary"
+                    edgeAlign="end"
+                    accessibilityLabel={t('musicDetail.a11y.queue')}
+                    onPress={() => showPlayQueuePanel()}
+                />
+            )}
         </View>
     );
 });
 
 const styles = StyleSheet.create({
+    outline: {
+        borderWidth: borderWidth.hairline * 2,
+        elevation: 0,
+        shadowOpacity: 0,
+    },
+    labeled: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        width: layout.hitTarget,
+        minHeight: layout.hitTarget,
+    },
     row: {
         flexDirection: 'row',
         alignItems: 'center',

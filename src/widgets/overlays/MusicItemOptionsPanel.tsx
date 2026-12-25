@@ -5,6 +5,7 @@ import { MediaCover } from '@/components/ui/MediaCover';
 import { PanelRow } from '@/components/ui/PanelRow';
 import { QuickAction, QuickActionRow } from '@/components/ui/QuickAction';
 import { Text } from '@/components/ui/Text';
+import { useAudioEffectAvailable } from '@/core/audioEffect';
 import { cast, useCastState } from '@/core/cast';
 import { download, isDownloadSupported } from '@/core/download';
 import { history } from '@/core/history';
@@ -20,6 +21,8 @@ import { navigationRef } from '@/infra/navigation';
 import { stash } from '@/infra/stash';
 import { isLocalPlatform } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
+import { useAudioEffectSummary } from '@/widgets/hooks/useAudioEffectSummary';
+import { useOpenAudioEffect } from '@/widgets/hooks/useOpenAudioEffect';
 import { useRequestDownload } from '@/widgets/hooks/useRequestDownload';
 import { showConfirmDialog } from '@/widgets/overlays/ConfirmDialog';
 
@@ -52,7 +55,7 @@ export interface MusicItemOptionsInput {
     item: MusicItem;
     source: MusicItemOptionsSource;
     /**
-     * 从播放页打开：快捷键后两格换成「定时关闭 / 倍速」，支持投放时加「投放到设备」行；
+     * 从播放页打开：快捷键后两格换成「定时关闭 / 倍速」，按可用性显示投放和音效；
      * 不出现「下一首播放 / 加入播放队列」——这首歌就是正在放的那首
      */
     nowPlaying?: boolean;
@@ -78,6 +81,23 @@ function CastRow({ close }: { close: () => void }) {
     );
 }
 
+function AudioEffectRow({ close }: { close: () => void }) {
+    const t = useT();
+    const openAudioEffect = useOpenAudioEffect();
+    const summary = useAudioEffectSummary();
+    return (
+        <PanelRow
+            icon="sliders-vertical"
+            label={t('media.audioEffect.title')}
+            value={summary}
+            onPress={() => {
+                close();
+                openAudioEffect();
+            }}
+        />
+    );
+}
+
 function MusicItemOptionsPanelView({
     payload,
     close,
@@ -93,6 +113,7 @@ function MusicItemOptionsPanelView({
     const hasLocalFile = localFile !== undefined;
     const plugin = usePlugin(item.platform);
     const requestDownload = useRequestDownload();
+    const audioEffectAvailable = useAudioEffectAvailable();
     const supportsComment =
         plugin?.supportedMethods.has('getMusicComments') ?? false;
     const copyHint = t('musicItemOptionsPanel.a11y.copyHint');
@@ -302,6 +323,8 @@ function MusicItemOptionsPanelView({
 
     const showDownload = !isLocal && isDownloadSupported;
     const showCast = nowPlaying && cast.available;
+    const showAudioEffect = nowPlaying && audioEffectAvailable;
+    const hasPlaybackRows = showCast || showAudioEffect;
     // 「移除」段：按来源出现的移除行打头，没有移除行时由「删除文件」打头
     const removeRow =
         source.kind === 'history'
@@ -406,6 +429,7 @@ function MusicItemOptionsPanelView({
                     )}
                 </QuickActionRow>
                 {showCast ? <CastRow close={close} /> : null}
+                {showAudioEffect ? <AudioEffectRow close={close} /> : null}
                 {/*
                  * 下载行：已下载时是只读展示，其余一律是可点的「下载」（不表达中间态）
                  * 音质是全局设置、不逐首选，故这一行永远不打开选择器
@@ -419,7 +443,7 @@ function MusicItemOptionsPanelView({
                         value={downloadRow.value}
                         disabled={isDownloaded}
                         onPress={isDownloaded ? undefined : startDownload}
-                        separatorBefore={showCast}
+                        separatorBefore={hasPlaybackRows}
                     />
                 ) : null}
                 {/* 恒显示：插件不支持评论时置灰，让能力差异可见而非入口忽隐忽现 */}
@@ -433,7 +457,7 @@ function MusicItemOptionsPanelView({
                             ? undefined
                             : t('musicItemOptionsPanel.commentUnsupported')
                     }
-                    separatorBefore={showCast && !showDownload}
+                    separatorBefore={hasPlaybackRows && !showDownload}
                 />
 
                 <PanelRow
@@ -519,7 +543,7 @@ function MusicItemOptionsPanelView({
 
 /**
  * 单曲「更多」面板：歌曲头（固定）+ 5 格快捷键 + 分段动作列表（快捷键随列表滚动）；
- * source 决定移除动作，nowPlaying 决定快捷键与投放行
+ * source 决定移除动作，nowPlaying 决定快捷键与投放、音效行
  */
 export const showMusicItemOptionsPanel = definePanel(MusicItemOptionsPanelView);
 

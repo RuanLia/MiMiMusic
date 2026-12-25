@@ -9,7 +9,7 @@ import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
 import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { history, useHistory } from '@/core/history';
-import { useHasCurrentMusic } from '@/core/player';
+import { player, useHasCurrentMusic } from '@/core/player';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
@@ -101,11 +101,22 @@ export default function HistoryScreen() {
         });
     }, [t, navigation, confirmClear]);
 
+    const playFromHistory = useCallback(
+        (item: MusicItem) => {
+            player.replaceQueueAndPlay(item, items).catch(() => {});
+        },
+        [items],
+    );
+
     const renderItem = useCallback(
         ({ item }: { item: MusicItem }) => (
-            <MusicRow item={item} onMore={openItemMenu} />
+            <MusicRow
+                item={item}
+                onPress={playFromHistory}
+                onMore={openItemMenu}
+            />
         ),
-        [openItemMenu],
+        [openItemMenu, playFromHistory],
     );
 
     return (

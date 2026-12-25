@@ -1,4 +1,3 @@
-import { useNavigation } from '@react-navigation/native';
 import {
     useCallback,
     useEffect,
@@ -38,7 +37,6 @@ type SourceRoute = { key: string; title: string };
  */
 export function SearchResultsPane({ query }: { query: string }) {
     const t = useT();
-    const navigation = useNavigation();
     const { width } = useWindowDimensions();
     const layoutClass = useLayoutClass();
     const [type, setType] = useState<SearchType>('music');
@@ -119,10 +117,6 @@ export function SearchResultsPane({ query }: { query: string }) {
             icon="search"
             title={t('search.noSource')}
             description={t('search.noSourceHint')}
-            action={{
-                label: t('common.managePlugins'),
-                onPress: () => navigation.navigate('PluginManager'),
-            }}
             style={styles.fill}
         />
     );

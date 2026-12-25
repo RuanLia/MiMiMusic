@@ -13,12 +13,14 @@ import type { MusicItemOptionsSource } from './MusicItemOptionsPanel';
 import type { MusicItem } from '@/types';
 
 const mockState = {
+    audioEffectAvailable: false,
     castAvailable: false,
     castPhase: 'idle' as string,
     castTarget: null as { name: string } | null,
     localFiles: [] as { path: string; quality?: string }[],
 };
 const mockShowCastPanel = jest.fn();
+const mockOpenAudioEffect = jest.fn();
 
 jest.mock('@/components/overlay', () => ({
     definePanel: (view: unknown) => view,
@@ -32,6 +34,9 @@ jest.mock('@/components/ui/QuickAction', () => ({
 jest.mock('@/components/ui/MediaCover', () => ({ MediaCover: 'MediaCover' }));
 jest.mock('@/components/ui/PanelRow', () => ({ PanelRow: 'PanelRow' }));
 jest.mock('@/components/ui/Text', () => ({ Text: 'Text' }));
+jest.mock('@/core/audioEffect', () => ({
+    useAudioEffectAvailable: () => mockState.audioEffectAvailable,
+}));
 jest.mock('@/core/cast', () => ({
     cast: {
         get available() {
@@ -74,6 +79,12 @@ jest.mock('@/infra/navigation', () => ({
 jest.mock('@/infra/stash', () => ({ stash: jest.fn() }));
 jest.mock('@/utils/media', () => ({
     isLocalPlatform: (platform: string) => platform === 'local',
+}));
+jest.mock('@/widgets/hooks/useAudioEffectSummary', () => ({
+    useAudioEffectSummary: () => '原声',
+}));
+jest.mock('@/widgets/hooks/useOpenAudioEffect', () => ({
+    useOpenAudioEffect: () => mockOpenAudioEffect,
 }));
 jest.mock('@/widgets/hooks/useRequestDownload', () => ({
     useRequestDownload: () => jest.fn(),
@@ -158,6 +169,7 @@ function rowOf(label: string) {
 
 beforeEach(() => {
     jest.clearAllMocks();
+    mockState.audioEffectAvailable = false;
     mockState.castAvailable = false;
     mockState.castPhase = 'idle';
     mockState.castTarget = null;
@@ -188,13 +200,15 @@ describe('默认场景（歌单 / 搜索等）', () => {
         });
     });
 
-    it('没有定时关闭、倍速和投放行', () => {
+    it('没有定时关闭、倍速、投放和音效行', () => {
+        mockState.audioEffectAvailable = true;
         mockState.castAvailable = true;
         render();
         expect(quickActions()).not.toContain('SleepTimerQuickAction');
         expect(quickActions()).not.toContain('PlaybackRateQuickAction');
         expect(rowLabels()).not.toContain('sleepTimerPanel.title');
         expect(rowLabels()).not.toContain('cast.entry');
+        expect(rowLabels()).not.toContain('media.audioEffect.title');
         // 加入播放队列已进快捷键，不再单列一行
         expect(rowLabels()).not.toContain(
             'musicItemOptionsPanel.actions.addToQueue',
@@ -264,9 +278,23 @@ describe('播放页场景', () => {
         ]);
     });
 
-    it('不支持投放时没有投放行', () => {
+    it('音效可用时显示摘要，点击先收起面板再打开音效', () => {
+        mockState.audioEffectAvailable = true;
+        render({ nowPlaying: true });
+        const effect = rowOf('media.audioEffect.title');
+        expect(effect?.props.value).toBe('原声');
+        expect(rowOf('common.download')?.props.separatorBefore).toBe(true);
+        mockOpenAudioEffect.mockImplementationOnce(() => {
+            expect(close).toHaveBeenCalledTimes(1);
+        });
+        act(() => effect?.props.onPress());
+        expect(mockOpenAudioEffect).toHaveBeenCalledTimes(1);
+    });
+
+    it('投放和音效均不可用时隐藏对应行', () => {
         render({ nowPlaying: true });
         expect(rowLabels()).not.toContain('cast.entry');
+        expect(rowLabels()).not.toContain('media.audioEffect.title');
         expect(rowOf('common.download')?.props.separatorBefore).toBe(false);
     });
 

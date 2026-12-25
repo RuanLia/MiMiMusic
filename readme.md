@@ -2,7 +2,13 @@
 
 <img src="./src/assets/images/app-icon.png" width="120" alt="">
 
-# MusicFree
+# 咪咪静听 · MusicFree 非官方衍生版
+
+本仓库基于 [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree)（[1df95f09](https://github.com/maotoumao/MusicFree/commit/1df95f09)）修改，沿用 [AGPL-3.0](./LICENSE)。
+
+2026-12-25：调整 Android 应用名称、首页导航与播放界面，新增滑动切歌、全屏歌词和个人资料设置。详见[变更记录](./changelog.md)。
+
+请保留原项目出处，请勿用于商业用途。下方徽章、下载及反馈链接指向原项目，不代表本衍生版由原作者发布或维护。
 
 **中文** | [English](./readme-en.md)
 

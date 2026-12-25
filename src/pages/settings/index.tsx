@@ -59,7 +59,7 @@ export default function SettingsScreen() {
     }, [pickedDownloadDir, layoutClass, setActiveKey]);
 
     if (layoutClass === 'tabletLandscape') {
-        // 选中项在当前平台不可见（如 iOS 上的权限分区）→ 回落首个可见分区
+        // 选中项在当前平台不可见（如 iOS 上的权限分区）→ 回落播放分区
         const active =
             VISIBLE_SETTINGS_SECTIONS.find(s => s.key === activeKey) ??
             PLAYBACK_SECTION;
@@ -76,6 +76,7 @@ export default function SettingsScreen() {
                         // key：换分区回到顶部，不继承上一分区的滚动位
                         key={active.key}
                         style={styles.pane}
+                        keyboardShouldPersistTaps="handled"
                         contentContainerStyle={[styles.paneContent, paneColumn]}
                     >
                         <active.Component />
@@ -93,6 +94,7 @@ export default function SettingsScreen() {
                 contentWidth="reading"
             />
             <ScrollView
+                keyboardShouldPersistTaps="handled"
                 contentContainerStyle={
                     column ? [styles.content, column] : styles.content
                 }

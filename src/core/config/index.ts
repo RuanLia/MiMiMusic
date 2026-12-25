@@ -89,3 +89,5 @@ export function useConfig<K extends ConfigKey>(
 }
 
 export type { IConfig, ConfigKey, ConfigSchema } from './types';
+export { DEFAULT_DISPLAY_NAME, DISPLAY_NAME_MAX_LENGTH } from './types';
+export { resolveAvatarUri, saveProfile } from './profile';

@@ -3,11 +3,10 @@ import dayjs from 'dayjs';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Icon } from '@/components/ui/Icon';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
-import { borderWidth, iconSize, layout, space, useColors } from '@/design';
-import { formatCount, useT } from '@/i18n';
+import { borderWidth, layout, space, useColors } from '@/design';
+import { useT } from '@/i18n';
 
 import type { Comment } from '@/types';
 
@@ -43,13 +42,10 @@ function CommentBody({
     ]
         .filter(Boolean)
         .join(' · ');
-    // 0 也是有效点赞数（插件明确返回 0 与未提供是两回事）
-    const like = comment.like;
-    const hasLike = typeof like === 'number' && Number.isFinite(like);
 
     return (
         <View style={styles.body}>
-            {/* 作者身份挂在昵称这个文本元素上：包一层 View 加 accessible 会吞掉内部的展开按钮与点赞块 */}
+            {/* 作者身份挂在昵称上，避免外层 View 加 accessible 吞掉展开按钮 */}
             <Text
                 size="sm"
                 weight="medium"
@@ -105,37 +101,10 @@ function CommentBody({
                     </Text>
                 </Pressable>
             ) : null}
-            {meta || hasLike ? (
-                <View style={styles.meta}>
-                    <Text
-                        size="xs"
-                        color="textSecondary"
-                        numberOfLines={1}
-                        style={styles.metaText}
-                    >
-                        {meta}
-                    </Text>
-                    {hasLike ? (
-                        // 只读展示：协议无点赞能力，故不是按钮
-                        // 整块作单个无障碍元素，读屏报完整数字（而非紧凑写法）
-                        <View
-                            style={styles.like}
-                            accessible
-                            accessibilityLabel={t('musicComments.a11y.likes', {
-                                count: like,
-                            })}
-                        >
-                            <Icon
-                                name="heart"
-                                size={iconSize.xs}
-                                color="textSecondary"
-                            />
-                            <Text size="xs" color="textSecondary">
-                                {formatCount(like)}
-                            </Text>
-                        </View>
-                    ) : null}
-                </View>
+            {meta ? (
+                <Text size="xs" color="textSecondary" numberOfLines={1}>
+                    {meta}
+                </Text>
             ) : null}
         </View>
     );
@@ -194,7 +163,6 @@ export const CommentRow = memo(function CommentRowBase({
                                 repliesOpen
                                     ? 'musicComments.hideReplies'
                                     : 'musicComments.showReplies',
-                                { count: replies.length },
                             )}
                         </Text>
                     </Pressable>
@@ -219,9 +187,7 @@ export const CommentRow = memo(function CommentRowBase({
                             ))}
                             {replies.length > shown.length ? (
                                 <Text size="xs" color="textSecondary">
-                                    {t('musicComments.moreRepliesOmitted', {
-                                        count: replies.length - shown.length,
-                                    })}
+                                    {t('musicComments.moreRepliesOmitted')}
                                 </Text>
                             ) : null}
                         </View>
@@ -259,20 +225,6 @@ const styles = StyleSheet.create({
     action: {
         minHeight: layout.hitTarget,
         justifyContent: 'center',
-    },
-    meta: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: space.sm,
-    },
-    metaText: {
-        flex: 1,
-    },
-    like: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.xs,
     },
     // 回复整体缩进到根评论正文的左边缘（头像宽 + 间距）
     replies: {

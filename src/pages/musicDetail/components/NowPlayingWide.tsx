@@ -8,6 +8,9 @@ import { layout, space } from '@/design';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
+import { Backdrop } from '@/widgets/player/Backdrop';
+import { PlayControls } from '@/widgets/player/PlayControls';
+import { Progress } from '@/widgets/player/Progress';
 
 import {
     PLAYER_WIDE_NAV_ROW,
@@ -16,7 +19,6 @@ import {
     WIDE_OUTER_GUTTER,
 } from '../lib/layout';
 
-import { Backdrop } from './Backdrop';
 import { CoverStage } from './CoverStage';
 import { CoverTools } from './CoverTools';
 import { KeepScreenAwake } from './KeepScreenAwake';
@@ -24,8 +26,6 @@ import { LyricToggles } from './LyricToggles';
 import { LyricTools } from './LyricTools';
 import { LyricView } from './LyricView';
 import { NowPlayingNav } from './NowPlayingNav';
-import { PlayControls } from './PlayControls';
-import { Progress } from './Progress';
 
 /**
  * 正在播放页·平板横屏：封面与歌词并排，不再左右翻页

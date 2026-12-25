@@ -697,23 +697,10 @@
         "end": "No more comments",
         "expand": "Show more",
         "collapse": "Show less",
-        "showReplies": {
-            "one": "View {count} reply",
-            "other": "View {count} replies"
-        },
-        "hideReplies": {
-            "one": "Hide reply",
-            "other": "Hide replies"
-        },
-        "moreRepliesOmitted": {
-            "one": "{count} more reply not shown",
-            "other": "{count} more replies not shown"
-        },
+        "showReplies": "View replies",
+        "hideReplies": "Hide replies",
+        "moreRepliesOmitted": "Some replies are not shown",
         "a11y": {
-            "likes": {
-                "one": "{count} like",
-                "other": "{count} likes"
-            },
             "comment": "Comment by {nickName}",
             "reply": "Reply by {nickName}"
         }
@@ -804,7 +791,7 @@
         "sources": "Sources",
         "noResults": "No results found",
         "noSource": "No search source available",
-        "noSourceHint": "Enable a plugin that supports this type, then try again",
+        "noSourceHint": "Open Plugins from the top-left menu on the home screen and enable a plugin that supports this search type.",
         "clearHistoryConfirm": {
             "title": "Clear search history",
             "message": "Clear your search history?"
@@ -850,6 +837,56 @@
         "toastUncaught": "Something went wrong. See About → Error log"
     },
     "home": {
+        "discovery": {
+            "search": "Search songs, playlists and artists by source",
+            "playlists": "Recommended playlists",
+            "charts": "Charts",
+            "playlistsHint": "Tap a playlist from a plugin to play it in Music.",
+            "chartsHint": "Tap a chart from a plugin to start playing.",
+            "seeAll": "See all",
+            "details": "Details",
+            "noSource": "Open Plugins in the top-left menu and add or enable a source that supports this feature.",
+            "empty": "Nothing here yet. You can play local music in Mine.",
+            "noTracks": "No songs to play"
+        },
+        "mine": {
+            "stats": "Recently played: {recent} · Liked: {liked}",
+            "playlists": "Playlists",
+            "downloads": "Downloads",
+            "history": "History",
+            "local": "Local",
+            "created": "My playlists",
+            "import": "Import",
+            "create": "Create",
+            "manage": "Manage",
+            "managePlaylists": "Manage playlists",
+            "manageHistory": "Manage history",
+            "manageLocal": "Manage local music",
+            "liked": "Liked songs",
+            "localHint": "Local files and scanned songs",
+            "importPlaylist": "Import a playlist",
+            "importHint": "Use a share link or playlist ID",
+            "details": "Details",
+            "noPlaylists": "You haven’t created any playlists yet",
+            "noLocal": "No local music yet",
+            "localGuide": "Open local music to scan for songs on this device."
+        },
+        "nav": { "discover": "Discover", "music": "Music", "mine": "Mine" },
+        "mode": { "queue": "In order", "shuffle": "Shuffle", "loop": "Repeat 1", "list": "Queue" },
+        "feed": {
+            "queueName": "Queue · {name}",
+            "like": "Like",
+            "fullLyrics": "Expand",
+            "collapseLyrics": "Collapse",
+            "recent": "Recent",
+            "discover": "Playlists",
+            "chart": "Charts",
+            "empty": "Choose a song to start",
+            "noPlugins": "Play local music or add a source in Plugins from the top-left menu.",
+            "pickSource": "Pick a song from a playlist, a chart or your recent plays.",
+            "swipe": "Swipe up for the next song",
+            "local": "Local"
+        },
         "searchPrompt": "Search music",
         "playlists": {
             "local": "Mine",
@@ -860,6 +897,7 @@
             "batchManage": "Batch manage"
         },
         "drawer": {
+            "badge": "Lifetime SVIP",
             "theme": "Theme",
             "language": "Language",
             "settings": "Settings",
@@ -869,6 +907,9 @@
         "a11y": {
             "closeDrawer": "Close menu",
             "openDrawer": "Open menu",
+            "coverGestures": "Tap to play or pause, double-tap to favorite, swipe up or down to change tracks",
+            "openLyrics": "Show full lyrics",
+            "closeLyrics": "Close lyrics and return to the cover",
             "createPlaylist": "New playlist",
             "openHistory": "Open play history",
             "openLocalMusic": "Open local music",
@@ -1290,7 +1331,7 @@
     },
     "pluginSourcePager": {
         "noSource": "No available source",
-        "noSourceHint": "Enable a plugin that provides this content to see it here"
+        "noSourceHint": "Open Plugins from the top-left menu on the home screen and enable a plugin that provides this content."
     },
     "pluginManager": {
         "capability": {
@@ -1470,6 +1511,7 @@
         "downloadAddress": "Download link {number}"
     },
     "about": {
+        "basedOn": "Based on MusicFree Android 1.0.2",
         "versionCopied": "Version info copied",
         "section": {
             "author": "Author",
@@ -1834,6 +1876,16 @@
         "testTimedOut": "Connection timed out: the server never responded. Check the address, port, and network, then try again. You can still save these settings"
     },
     "settings": {
+        "profile": {
+            "section": "Personalization",
+            "chooseAvatar": "Choose avatar",
+            "resetAvatar": "Reset avatar",
+            "name": "App name",
+            "hint": "Your avatar and name are saved only on this device. Leave the name blank to restore “{name}” when you save.",
+            "badgeHint": "For display only. No membership benefits.",
+            "pickFailed": "Couldn’t read this image. Try another one.",
+            "saveFailed": "Couldn’t save your changes. Try again."
+        },
         "title": "Settings",
         "a11y": {
             "choiceValue": "{label}: {value}"

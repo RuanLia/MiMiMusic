@@ -2,7 +2,13 @@
 
 <img src="./src/assets/images/app-icon.png" width="120" alt="">
 
-# MusicFree
+# 咪咪静听 · Unofficial MusicFree fork
+
+This fork is based on [maotoumao/MusicFree](https://github.com/maotoumao/MusicFree) at [1df95f09](https://github.com/maotoumao/MusicFree/commit/1df95f09) and retains the [AGPL-3.0 license](./LICENSE).
+
+2026-12-25: Changed the Android app name, home navigation and player layout. Added swipe gestures for switching tracks, full-screen lyrics and profile settings. See the [changelog](./changelog.md).
+
+Please retain upstream attribution and respect the original author's request to avoid commercial use. The badges, downloads and support links below refer to the upstream project. Its author does not publish or maintain this fork.
 
 [中文](./readme.md) | **English**
 

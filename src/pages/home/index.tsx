@@ -1,4 +1,4 @@
-import { DrawerActions, useNavigation } from '@react-navigation/native';
+import { useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
 import { useCallback, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -14,6 +14,7 @@ import {
     useStarredPlaylists,
 } from '@/core/playlist';
 import { layout, space } from '@/design';
+import { useBackAction } from '@/hooks/useBackAction';
 import { isCompactHeight } from '@/hooks/useCompactHeight';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
@@ -48,14 +49,9 @@ type PlaylistRowItem =
           onPress: () => void;
       };
 
-/**
- * 首页：AppBar（菜单 + 只读搜索入口）+ 单个 FlashList（入口网格 + 歌单 Tab 作 header、歌单行虚拟化）+ 底部 MusicBar
- * 首页是资料库页而非内容流：header 只有入口与 Tab，不订阅任何会变的数据，高度稳定
- * 宽屏下 header 与行都限宽 listContentMaxWidth 居中（同 MediaList），手机上不多包一层；
- * 矮窗（手机横屏）也不包——网格铺满 780dp 后四张入口卡由 2 × 2 收成一行，直接省下一整行
- * 抽屉在 app/navigation/HomeDrawer 外包（仅 Home 有抽屉）
- */
-export default function HomeScreen() {
+/** 从沉浸首页的「歌单」打开原资料库，保留下载管理、收藏歌单与编辑入口。 */
+function LibraryScreen() {
+    const back = useBackAction();
     const t = useT();
     const navigation = useNavigation();
     const [tab, setTab] = useState<PlaylistTab>('local');
@@ -140,12 +136,7 @@ export default function HomeScreen() {
     return (
         <Screen edges={[]}>
             <AppBar
-                leading={{
-                    icon: 'menu',
-                    label: t('home.a11y.openDrawer'),
-                    onPress: () =>
-                        navigation.dispatch(DrawerActions.openDrawer()),
-                }}
+                leading={back}
                 center={
                     <SearchEntry
                         onPress={() => navigation.navigate('SearchPage')}
@@ -208,3 +199,6 @@ const styles = StyleSheet.create({
         paddingVertical: space['3xl'],
     },
 });
+
+export { LibraryScreen };
+export { HomeTabs as default } from './components/HomeTabs';

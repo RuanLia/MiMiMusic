@@ -15,8 +15,10 @@ import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
+import { Backdrop } from '@/widgets/player/Backdrop';
+import { PlayControls } from '@/widgets/player/PlayControls';
+import { Progress } from '@/widgets/player/Progress';
 
-import { Backdrop } from './components/Backdrop';
 import { CoverStage } from './components/CoverStage';
 import { CoverTools } from './components/CoverTools';
 import { KeepScreenAwake } from './components/KeepScreenAwake';
@@ -27,8 +29,6 @@ import { NowPlayingNav } from './components/NowPlayingNav';
 import { NowPlayingPanes } from './components/NowPlayingPanes';
 import { NOW_PLAYING_TOOLS_MENU } from './components/NowPlayingToolsMenu';
 import { NowPlayingWide } from './components/NowPlayingWide';
-import { PlayControls } from './components/PlayControls';
-import { Progress } from './components/Progress';
 import {
     PLAYER_COMPACT_BOTTOM,
     playerColumnFor,

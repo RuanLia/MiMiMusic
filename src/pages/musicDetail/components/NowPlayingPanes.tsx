@@ -62,6 +62,9 @@ import { layout, space } from '@/design';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
+import { Backdrop } from '@/widgets/player/Backdrop';
+import { PlayControls } from '@/widgets/player/PlayControls';
+import { Progress } from '@/widgets/player/Progress';
 
 import {
     PANES_COVER_PROGRESS_GAP,
@@ -71,15 +74,12 @@ import {
     playerPanesMetricsFor,
 } from '../lib/layout';
 
-import { Backdrop } from './Backdrop';
 import { ImmersiveSystemBars } from './ImmersiveSystemBars';
 import { KeepScreenAwake } from './KeepScreenAwake';
 import { LyricView } from './LyricView';
 import { NowPlayingNav } from './NowPlayingNav';
 import { NOW_PLAYING_TOOLS_MENU } from './NowPlayingToolsMenu';
-import { PlayControls } from './PlayControls';
 import { PlayerCoverArt } from './PlayerCoverArt';
-import { Progress } from './Progress';
 
 import type { MusicItem } from '@/types';
 

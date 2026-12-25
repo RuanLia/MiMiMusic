@@ -26,7 +26,7 @@ const FALLBACK_ICON_SIZE = 76;
 export function ImmersiveArtistHeader({ profile }: { profile: ArtistProfile }) {
     const t = useT();
     const colors = useColors();
-    const { name, avatar, fans, worksNum, description } = profile;
+    const { name, avatar, worksNum, description } = profile;
     // 记失败的具体 URL（非布尔）：源变新值即重试，不因旧 URL 失败永久遮盖新封面
     const [failedAvatar, setFailedAvatar] = useState<string>();
     // 简介超两行才给「展开」入口；短文本纯展示
@@ -37,14 +37,10 @@ export function ImmersiveArtistHeader({ profile }: { profile: ArtistProfile }) {
     // 平板：文字叠层内容线 16 → 32，与下方作品行同一条线（手机 undefined、styles.overlay 原样）
     const gutter = useContentGutter();
 
-    const facts = [
-        fans != null ? t('artistDetail.fansCount', { count: fans }) : null,
+    const facts =
         worksNum != null
             ? t('artistDetail.worksCount', { count: worksNum })
-            : null,
-    ]
-        .filter(Boolean)
-        .join(' · ');
+            : null;
 
     // scrim 平滑单调爬升（无实色平台）：同色相只变 alpha 从上沿透明柔和加深到底部——文字区够暗可读、不过度压暗头像、免硬边、越滚越不与顶 scrim 交叠死黑
     const scrimColors = [

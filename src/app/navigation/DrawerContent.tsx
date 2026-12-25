@@ -3,7 +3,6 @@ import {
     type DrawerContentComponentProps,
 } from '@react-navigation/drawer';
 import { useAtomValue } from 'jotai';
-import { useCallback, useState } from 'react';
 import {
     Platform,
     Pressable,
@@ -19,9 +18,9 @@ import { SubstrateLayer } from '@/components/layout/SubstrateLayer';
 import { SubstrateScope } from '@/components/layout/SubstrateScope';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
+import { useConfig } from '@/core/config';
 import {
     borderWidth,
-    iconSize,
     layout,
     radius,
     space,
@@ -34,34 +33,17 @@ import systemGates from '@/infra/systemGates';
 import { useSleepTimerSummary } from '@/widgets/hooks/useSleepTimerSummary';
 import { showLanguagePicker } from '@/widgets/overlays/languagePicker';
 import { showSleepTimerPanel } from '@/widgets/overlays/SleepTimerPanel';
+import { ProfileAvatar, ProfileBadge } from '@/widgets/Profile';
 
-import type { DevStackParamList } from './routes';
 import type { IconName } from '@/components/ui/icons.generated';
 import type { NavigationProp } from '@react-navigation/native';
 
-/** 抽屉能跳到的路由：正式目的地 + 无参 dev 屏，故可统一 navigate(route) */
 type DrawerRoute =
     | 'PluginManager'
     | 'BackupRestore'
     | 'Appearance'
     | 'Settings'
-    | 'About'
-    | Extract<keyof DevStackParamList, `Dev${string}`>;
-
-/** dev 屏标签不进 i18n：仅 __DEV__ 可见，翻译它没有受众 */
-const DEV_ROUTES: readonly { route: DrawerRoute; label: string }[] = [
-    { route: 'DevAudioProbe', label: 'Audio 冒烟' },
-    { route: 'DevPlayerProbe', label: 'Player 冒烟' },
-    { route: 'DevPlaylistProbe', label: 'Playlist 冒烟' },
-    { route: 'DevComponentGallery', label: '组件展示' },
-    { route: 'DevTagProbe', label: 'Tag 冒烟' },
-    { route: 'DevLocalMusicProbe', label: '本地音乐扫描' },
-    { route: 'DevReorderableListProbe', label: '拖拽重排' },
-    { route: 'DevSkiaListSpike', label: 'Skia 列表 spike' },
-    { route: 'DevSkiaRowCompare', label: 'Skia 行对比' },
-    { route: 'DevSkiaMediaListProbe', label: 'Skia 媒体列表' },
-    { route: 'DevDownloadProbe', label: '下载 冒烟' },
-];
+    | 'About';
 
 interface DrawerRowProps {
     icon: IconName;
@@ -134,70 +116,10 @@ function SleepTimerDrawerRow() {
     );
 }
 
-/** 开发工具：仅 __DEV__，折叠且默认收起——它不是正式功能，不该占用正文的扫读带宽 */
-function DevSection({ go }: { go: (route: DrawerRoute) => void }) {
-    const colors = useColors();
-    const [expanded, setExpanded] = useState(false);
-    const { overlayStyle, onPressIn, onPressOut } = usePressFade();
-    return (
-        <View>
-            <Pressable
-                onPress={() => setExpanded(value => !value)}
-                onPressIn={onPressIn}
-                onPressOut={onPressOut}
-                accessibilityRole="button"
-                accessibilityLabel="开发工具"
-                accessibilityState={{ expanded }}
-                style={styles.devRow}
-            >
-                <Animated.View
-                    pointerEvents="none"
-                    style={[
-                        StyleSheet.absoluteFill,
-                        { backgroundColor: colors.ripple },
-                        overlayStyle,
-                    ]}
-                />
-                <Icon name="code" size="sm" color="textDisabled" />
-                <Text size="sm" color="textDisabled" style={styles.rowLabel}>
-                    开发工具
-                </Text>
-                <Icon
-                    name={expanded ? 'chevron-down' : 'chevron-right'}
-                    size="sm"
-                    color="textDisabled"
-                />
-            </Pressable>
-            {expanded
-                ? DEV_ROUTES.map(item => (
-                      <Pressable
-                          key={item.route}
-                          onPress={() => go(item.route)}
-                          accessibilityRole="button"
-                          accessibilityLabel={item.label}
-                          style={({ pressed }) => [
-                              styles.devSubRow,
-                              pressed
-                                  ? { backgroundColor: colors.ripple }
-                                  : null,
-                          ]}
-                      >
-                          <Text size="sm" color="textDisabled">
-                              {item.label}
-                          </Text>
-                      </Pressable>
-                  ))
-                : null}
-        </View>
-    );
-}
-
-/**
- * Home 抽屉：一列导航目的地 + 一个全局动作（定时关闭）+ 一个终止动作（退出应用）
- * 分组只靠间距、不加分组标题；唯一的分割线用来隔开贴底的部分（开发工具 / 退出应用）
- */
+/** Home 抽屉：顶部个人标识，唯一的分割线隔开贴底的退出应用。 */
 export function DrawerContent(props: DrawerContentComponentProps) {
     const colors = useColors();
+    const displayName = useConfig('app.displayName');
     const insets = useSafeAreaInsets();
     const hasBackground = useHasBackgroundLayer();
     const window = useWindowDimensions();
@@ -205,15 +127,13 @@ export function DrawerContent(props: DrawerContentComponentProps) {
     const locale = useAtomValue(localeAtom);
     // 抽屉嵌在根 stack 内，跳其它路由取父导航；先关抽屉再跳，避免停留在新屏之上
     const rootNav =
-        props.navigation.getParent<NavigationProp<DevStackParamList>>();
-    const { closeDrawer } = props.navigation;
-    const go = useCallback(
-        (route: DrawerRoute) => {
-            closeDrawer();
-            rootNav?.navigate(route);
-        },
-        [closeDrawer, rootNav],
-    );
+        props.navigation.getParent<
+            NavigationProp<ReactNavigation.RootParamList>
+        >();
+    const go = (route: DrawerRoute) => {
+        props.navigation.closeDrawer();
+        rootNav?.navigate(route);
+    };
     return (
         <View style={styles.root}>
             {/* 抽屉浮在首页之上，光靠半透明 surface 只会透出被压暗的首页内容——surface 可以被
@@ -239,9 +159,13 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                     ]}
                 >
                     <View style={styles.brand}>
-                        <Text size="2xl" weight="bold">
-                            MusicFree
-                        </Text>
+                        <ProfileAvatar />
+                        <View style={styles.identity}>
+                            <Text size="2xl" weight="bold" numberOfLines={1}>
+                                {displayName}
+                            </Text>
+                            <ProfileBadge />
+                        </View>
                     </View>
 
                     {/* 配置 App：装什么源、怎么用 */}
@@ -255,9 +179,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         label={t('home.drawer.settings')}
                         onPress={() => go('Settings')}
                     />
-
-                    <View style={styles.gap} />
-
                     {/* 呈现偏好 */}
                     <DrawerRow
                         icon="palette"
@@ -272,9 +193,6 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         // 把刚开的面板一并清掉；面板盖在抽屉之上，dismiss 后抽屉仍在
                         onPress={() => showLanguagePicker()}
                     />
-
-                    <View style={styles.gap} />
-
                     {/* 全局动作 + 应用自身：一个搬运它的数据，一个陈述它的身份 */}
                     <SleepTimerDrawerRow />
                     <DrawerRow
@@ -289,8 +207,8 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                         onPress={() => go('About')}
                     />
 
-                    {/* 贴底：开发工具与退出应用都不属于正文入口，共用一条分割线隔开 */}
-                    {__DEV__ || Platform.OS === 'android' ? (
+                    {/* iOS 的 exitApp 是 no-op。 */}
+                    {Platform.OS === 'android' ? (
                         <View style={styles.bottom}>
                             <View
                                 style={[
@@ -298,16 +216,12 @@ export function DrawerContent(props: DrawerContentComponentProps) {
                                     { backgroundColor: colors.border },
                                 ]}
                             />
-                            {__DEV__ ? <DevSection go={go} /> : null}
-                            {/* iOS 的 exitApp 是 no-op，给个点了没反应的入口比不给更伤 */}
-                            {Platform.OS === 'android' ? (
-                                <DrawerRow
-                                    icon="log-out"
-                                    label={t('home.drawer.exitApp')}
-                                    onPress={() => systemGates.exitApp()}
-                                    danger
-                                />
-                            ) : null}
+                            <DrawerRow
+                                icon="log-out"
+                                label={t('home.drawer.exitApp')}
+                                onPress={() => systemGates.exitApp()}
+                                danger
+                            />
                         </View>
                     ) : null}
                 </DrawerContentScrollView>
@@ -330,21 +244,24 @@ const styles = StyleSheet.create({
         paddingEnd: 0,
     },
     brand: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.lg,
         paddingHorizontal: layout.screenGutter,
         paddingTop: space.sm,
         paddingBottom: space.xl,
     },
-    /** 组间距：本稿唯一的分组手段 */
-    gap: {
-        height: space.lg,
+    identity: {
+        flex: 1,
+        alignItems: 'flex-start',
+        gap: space.xs,
     },
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.md,
+        gap: space.lg,
         paddingHorizontal: layout.screenGutter,
-        // 纯文本导航行：比列表行紧，一屏放得下全部目的地；触达下限仍由 hitTarget 兜
-        minHeight: layout.listRowDenseMinHeight,
+        minHeight: layout.listRowMinHeight,
         // 按压覆盖层用 absoluteFill，需要本行作为定位参照
         overflow: 'hidden',
     },
@@ -356,23 +273,7 @@ const styles = StyleSheet.create({
         marginHorizontal: layout.screenGutter,
         marginVertical: space.sm,
     },
-    /** 贴底区：开发工具 + 退出应用，被 marginTop:auto 推到抽屉底部 */
     bottom: {
         marginTop: 'auto',
-    },
-    devRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.md,
-        paddingHorizontal: layout.screenGutter,
-        minHeight: layout.hitTarget,
-        overflow: 'hidden',
-    },
-    devSubRow: {
-        justifyContent: 'center',
-        // 与折叠头的标签左对齐：内容线 + 图标宽 + 图标与标签的间距
-        paddingLeft: layout.screenGutter + iconSize.sm + space.md,
-        paddingRight: layout.screenGutter,
-        minHeight: layout.hitTarget,
     },
 });

@@ -3,6 +3,12 @@ import {
     iconButtonShellPad,
 } from '@/components/ui/iconButtonGeometry';
 import { fontSize, layout, lineHeightMultiplier, space } from '@/design';
+import {
+    PLAYER_PLAY_SIZE_COMPACT,
+    PLAYER_PLAY_SIZE_DENSE,
+    PLAYER_PLAY_SIZE_REGULAR,
+    playControlsMinWidth,
+} from '@/widgets/player/controlGeometry';
 
 import type { ViewStyle } from 'react-native';
 
@@ -112,16 +118,6 @@ export const PLAYER_TOOLS_MENU_WIDTH = 2 * layout.hitTarget + space.xs;
 export const PLAYER_PROGRESS_HEIGHT = Math.ceil(
     layout.hitTarget + fontSize.xs * lineHeightMultiplier.normal - space.sm,
 );
-/** 主播放键直径三档（dp）：竖屏 64、短窗口 56、条带档收到 44（仍是命中地板本身） */
-export const PLAYER_PLAY_SIZE_REGULAR = 64;
-export const PLAYER_PLAY_SIZE_COMPACT = 56;
-export const PLAYER_PLAY_SIZE_DENSE = layout.hitTarget;
-/**
- * 控件行的最小外宽（dp）：五个 44 命中壳，两端各向外拉一个壳内留白
- * 五个都是定尺寸、RN 默认不收缩 → 行宽低于此值控件会横向溢出
- */
-export const playControlsMinWidth = (playSize: number) =>
-    4 * layout.hitTarget + playSize - 2 * iconButtonShellPad('lg');
 /**
  * 收窄档的控件行最小外宽（dp）：循环键让位后只剩四个
  *

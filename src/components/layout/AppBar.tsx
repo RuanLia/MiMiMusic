@@ -18,7 +18,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePressAnimation } from '@/components/hooks/usePressAnimation';
 import { IconButton, iconButtonEdgeInset } from '@/components/ui/IconButton';
 import { Text } from '@/components/ui/Text';
-import { layout, opacity, pressScale, space, useColors } from '@/design';
+import {
+    editorial,
+    layout,
+    opacity,
+    pressScale,
+    space,
+    useColors,
+} from '@/design';
 import { useCompactHeight } from '@/hooks/useCompactHeight';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
@@ -70,6 +77,8 @@ interface AppBarOverflowAction {
 }
 
 interface AppBarProps {
+    variant?: 'default' | 'editorial';
+    edition?: string;
     /** 标题；与 center 二选一，都不给则中间留空 */
     title?: string;
     /** 中间自定义内容（如搜索输入框）；给了则取代 title 占据 flex:1 */
@@ -125,6 +134,8 @@ function AppBarTextButton({ action }: { action: AppBarTextAction }) {
 
 /** 页面头部导航条 */
 export function AppBar({
+    variant = 'default',
+    edition,
     title,
     center,
     leading,
@@ -141,7 +152,12 @@ export function AppBar({
     // 平板：行内内容对齐到内容列（手机恒 undefined → 仍传原来的 styles.row 单值，prop 也一字不变）
     const rowLayout = appBarRowStyleFor(layoutClass, contentWidth);
     // 矮窗（手机横屏）换矮档行高。两档都是静态样式，不按帧拼 { height } 字面量
-    const rowBase = useCompactHeight() ? styles.rowCompact : styles.row;
+    const compact = useCompactHeight();
+    const rowBase = compact
+        ? styles.rowCompact
+        : variant === 'editorial'
+        ? styles.editorialRow
+        : styles.row;
     // 无尾部动作时 center 右侧无物可靠，需自补到内容线（填充型 center 如首页搜索 pill 尤其明显）
     const hasTrailing =
         (actions?.length ?? 0) > 0 || overflow != null || trailing != null;
@@ -154,6 +170,13 @@ export function AppBar({
                     backgroundColor: colors.surface,
                     borderBottomColor: colors.border,
                 },
+                variant === 'editorial'
+                    ? {
+                          borderBottomWidth: editorial.heavyRule,
+                          borderBottomColor: colors.text,
+                          backgroundColor: colors.background,
+                      }
+                    : null,
                 style,
             ]}
         >
@@ -178,11 +201,36 @@ export function AppBar({
                     {center ??
                         (title != null ? (
                             <Text
-                                size="lg"
+                                font={
+                                    variant === 'editorial'
+                                        ? 'editorial'
+                                        : undefined
+                                }
+                                size={
+                                    variant === 'editorial'
+                                        ? 'editorialHeading'
+                                        : 'lg'
+                                }
                                 weight="bold"
                                 numberOfLines={1}
-                                style={styles.title}
+                                style={
+                                    variant === 'editorial'
+                                        ? styles.editorialTitle
+                                        : styles.title
+                                }
+                                adjustsFontSizeToFit={variant === 'editorial'}
+                                minimumFontScale={editorial.titleMinScale}
                             >
+                                {variant === 'editorial' && edition ? (
+                                    <Text
+                                        size="sm"
+                                        weight="black"
+                                        font="editorial"
+                                        color="danger"
+                                    >
+                                        {edition}{' '}
+                                    </Text>
+                                ) : null}
                                 {title}
                             </Text>
                         ) : null)}
@@ -222,6 +270,15 @@ const styles = StyleSheet.create({
         borderBottomWidth: APP_BAR_BORDER_WIDTH,
     },
     row: { ...ROW_BASE, height: layout.appBarHeight },
+    editorialRow: {
+        ...ROW_BASE,
+        height: editorial.headingHeight - editorial.heavyRule,
+        paddingHorizontal: editorial.drawerProfileGap,
+    },
+    editorialTitle: {
+        marginLeft: editorial.headingGap,
+        letterSpacing: editorial.headingTracking,
+    },
     /** 矮窗档：只换高度，内容线与排布不变 */
     rowCompact: { ...ROW_BASE, height: layout.appBarCompactHeight },
     leading: {

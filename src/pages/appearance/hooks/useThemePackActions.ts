@@ -71,6 +71,7 @@ function useThemePackActions(
     const duplicate = useCallback(
         (sourcePackId: string, title: string, defaultName: string) => {
             showTextPromptPanel<string>({
+                variant: 'editorial',
                 title,
                 placeholder: t('appearance.theme.namePlaceholder'),
                 defaultValue: defaultName,
@@ -127,6 +128,7 @@ function useThemePackActions(
     const rename = useCallback(
         (pack: ThemePack) => {
             showTextPromptPanel<boolean>({
+                variant: 'editorial',
                 title: t('appearance.theme.renameTitle'),
                 placeholder: t('appearance.theme.namePlaceholder'),
                 defaultValue: pack.name,
@@ -176,6 +178,7 @@ function useThemePackActions(
             }
             const builtin = isBuiltinThemePackId(packId);
             showActionSheetPanel({
+                variant: 'editorial',
                 title: themePackName(pack, t),
                 items: [
                     ...(builtin
@@ -246,6 +249,7 @@ function useThemePackActions(
             const boundId =
                 slot === 'day' ? selection.dayPackId : selection.nightPackId;
             showActionSheetPanel({
+                variant: 'editorial',
                 title: t(
                     slot === 'day'
                         ? 'appearance.mode.dayTheme'

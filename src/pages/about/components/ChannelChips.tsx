@@ -2,19 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { layout, opacity, radius, space, useColors } from '@/design';
+import { editorial, layout, opacity, radius, space, useColors } from '@/design';
 
 import type { IconName } from '@/components/ui/icons.generated';
-
-/**
- * 胶囊视觉高度（dp）：不取 layout.chipHeight 34
- * 34 需要 5dp 四边 hitSlop 才够命中基线，而胶囊间距只有 8dp，相邻命中区会重叠；
- * 40 只差 2dp，间距 8 > 4 才排得开
- */
-const CHIP_HEIGHT = 40;
-
-/** 命中补偿：视觉高度与最小命中目标的差额，分摊到四边 */
-const HIT_SLOP = (layout.hitTarget - CHIP_HEIGHT) / 2;
 
 interface ChannelChipProps {
     icon: IconName;
@@ -27,8 +17,6 @@ interface ChannelChipProps {
 
 /**
  * 渠道胶囊：作者的一个可去之处
- * 与通用 Chip 的区别在语义——Chip 是「可被选中的筛选项」（常态中性、选中才高亮），
- * 这里三枚是并列的常驻入口，没有选中态，故常态即主色软底
  */
 export function ChannelChip({
     icon,
@@ -40,13 +28,12 @@ export function ChannelChip({
     return (
         <Pressable
             onPress={onPress}
-            hitSlop={HIT_SLOP}
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityHint={accessibilityHint}
             style={({ pressed }) => [
                 styles.root,
-                { backgroundColor: colors.primarySoft },
+                { borderColor: colors.border },
                 pressed ? { opacity: opacity.pressed } : null,
             ]}
         >
@@ -65,7 +52,8 @@ export function ChannelChipRow({ children }: { children: React.ReactNode }) {
 
 const styles = StyleSheet.create({
     root: {
-        height: CHIP_HEIGHT,
+        minHeight: layout.hitTarget,
+        borderWidth: editorial.rule,
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.xs,
@@ -77,7 +65,7 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         flexWrap: 'wrap',
         gap: space.sm,
-        paddingHorizontal: layout.screenGutter,
+        paddingHorizontal: editorial.gutter,
         paddingTop: space.xs,
         paddingBottom: space.md,
     },

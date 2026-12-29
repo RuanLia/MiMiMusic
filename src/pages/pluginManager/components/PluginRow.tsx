@@ -19,7 +19,8 @@ import {
     usePluginEnabled,
 } from '@/core/plugin';
 import {
-    borderWidth,
+    editorial,
+    radius,
     duration,
     easing,
     layout,
@@ -55,8 +56,6 @@ type PluginRowProps =
     | {
           plugin: Plugin;
           mode?: 'normal';
-          /** 从 1 开始的行号（左侧常驻序号槽） */
-          position: number;
           onLongPress?: (platform: string) => void;
           /** 短按行为：缺省开详情面板；平板横屏由页面接管为「选中、右栏常驻显示详情」 */
           onPress?: (platform: string) => void;
@@ -78,18 +77,16 @@ function RowBodyView({
     const alternative = usePluginAlternative(plugin.platform);
     const meta = [plugin.version, plugin.author].filter(Boolean).join(' · ');
     const isError = plugin.state === 'error';
-    // 能力合并为一行并由 numberOfLines 截断，完整清单在详情面板中展示
-    const summary = capabilitiesOf(plugin.supportedMethods)
-        .map(capability => t(`pluginManager.capability.${capability}`))
-        .join(' · ');
+    const colors = useColors();
+    const capabilities = capabilitiesOf(plugin.supportedMethods);
     return (
         <View style={styles.body} pointerEvents={pointerEvents}>
-            <Text size="lg" weight="medium" numberOfLines={1}>
+            <Text size="editorialBody" weight="bold" numberOfLines={1}>
                 {plugin.platform}
             </Text>
             <View style={styles.info}>
                 {meta ? (
-                    <Text size="sm" color="textSecondary" numberOfLines={1}>
+                    <Text size="xs" color="textSecondary" numberOfLines={1}>
                         {meta}
                     </Text>
                 ) : null}
@@ -109,9 +106,30 @@ function RowBodyView({
                             )}
                         </Text>
                     </View>
+                ) : capabilities.length ? (
+                    <View style={styles.tags}>
+                        {capabilities.map(capability => (
+                            <View
+                                key={capability}
+                                style={[
+                                    styles.tag,
+                                    { borderColor: colors.border },
+                                ]}
+                            >
+                                <Text
+                                    size="editorialKicker"
+                                    color="textSecondary"
+                                >
+                                    {t(
+                                        `pluginManager.capability.${capability}`,
+                                    )}
+                                </Text>
+                            </View>
+                        ))}
+                    </View>
                 ) : (
-                    <Text size="sm" color="textSecondary" numberOfLines={1}>
-                        {summary || t('pluginManager.noCapabilities')}
+                    <Text size="xs" color="textSecondary">
+                        {t('pluginManager.noCapabilities')}
                     </Text>
                 )}
                 {!isError && isLegacyAppOnly(plugin) ? (
@@ -177,7 +195,9 @@ function SortingRow({
             <View style={styles.sortRow}>
                 <View style={styles.leading}>
                     <Text
-                        size="lg"
+                        size="sm"
+                        font="editorial"
+                        weight="black"
                         color="textSecondary"
                         style={styles.position}
                     >
@@ -251,13 +271,11 @@ function SelectingRow({ plugin, selected, onToggle }: SelectingRowProps) {
 /** 常态行：整行短按打开详情，长按进入多选，右侧说明和 Switch 控件分别处理点击 */
 function NormalRow({
     plugin,
-    position,
     onLongPress,
     onPress,
     selected = false,
 }: {
     plugin: Plugin;
-    position: number;
     onLongPress?: (platform: string) => void;
     onPress?: (platform: string) => void;
     selected?: boolean;
@@ -316,13 +334,18 @@ function NormalRow({
                 style={[styles.content, contentStyle]}
                 pointerEvents="box-none"
             >
-                <View style={styles.leading} pointerEvents="none">
+                <View
+                    style={[styles.avatar, { backgroundColor: colors.text }]}
+                    pointerEvents="none"
+                    accessible={false}
+                >
                     <Text
-                        size="lg"
-                        color="textSecondary"
-                        style={styles.position}
+                        size="editorialLyric"
+                        weight="black"
+                        color="background"
+                        font="editorial"
                     >
-                        {position}
+                        {Array.from(plugin.platform)[0]}
                     </Text>
                 </View>
                 <RowBody plugin={plugin} pointerEvents="none" />
@@ -378,7 +401,6 @@ function PluginRowView(props: PluginRowProps) {
     return (
         <NormalRow
             plugin={props.plugin}
-            position={props.position}
             onLongPress={props.onLongPress}
             onPress={props.onPress}
             selected={props.selected}
@@ -391,7 +413,22 @@ export const PluginRow = memo(PluginRowView);
 
 const styles = StyleSheet.create({
     unit: {
-        borderTopWidth: borderWidth.hairline,
+        borderTopWidth: editorial.rule,
+    },
+    avatar: {
+        width: editorial.pluginAvatar,
+        height: editorial.pluginAvatar,
+        borderRadius: editorial.coverRadius,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    tags: { flexDirection: 'row', flexWrap: 'wrap', gap: editorial.tagGap },
+    tag: {
+        maxWidth: '100%',
+        borderWidth: editorial.rule,
+        borderRadius: radius.full,
+        paddingHorizontal: space.sm,
+        paddingVertical: editorial.heavyRule,
     },
     sortRow: {
         flexDirection: 'row',
@@ -426,19 +463,18 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         alignItems: 'flex-start',
         gap: space.md,
-        paddingHorizontal: space.lg,
-        paddingVertical: space.lg,
+        paddingHorizontal: editorial.gutter,
+        paddingVertical: editorial.pluginGap,
     },
     body: {
         flex: 1,
     },
     info: {
-        marginTop: space.sm,
+        marginTop: editorial.tagGap,
         gap: space.xs,
     },
-    // Switch 壳 48 高于标题行：上提让控件与标题视觉居中，且不撑大 body 的对称留白
     controls: {
-        marginTop: -space.md,
+        alignSelf: 'center',
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.xs,

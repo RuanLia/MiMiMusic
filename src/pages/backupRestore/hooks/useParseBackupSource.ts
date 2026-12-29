@@ -108,6 +108,7 @@ export function useParseBackupSource(): (
             if (source === 'url') {
                 let cancelRequest: (() => void) | undefined;
                 const panel = showTextPromptPanel<ParsedBackup>({
+                    variant: 'editorial',
                     title: t('backupRestore.restore.urlPrompt'),
                     placeholder: t('backupRestore.restore.urlPlaceholder'),
                     confirmText: t('backupRestore.restore.urlConfirm'),

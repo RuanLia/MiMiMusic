@@ -4,7 +4,15 @@ import Animated from 'react-native-reanimated';
 import { usePressFade } from '@/components/hooks/usePressFade';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { borderWidth, iconSize, layout, space, useColors } from '@/design';
+import {
+    borderWidth,
+    editorial,
+    iconSize,
+    layout,
+    space,
+    useColors,
+    useEditorialSecondary,
+} from '@/design';
 
 import type { IconName } from '@/components/ui/icons.generated';
 
@@ -48,9 +56,14 @@ export function PanelRow({
     separatorBefore = false,
 }: PanelRowProps) {
     const colors = useColors();
+    const secondary = useEditorialSecondary();
     const { overlayStyle, onPressIn, onPressOut } = usePressFade();
     const color = disabled ? 'textDisabled' : danger ? 'danger' : 'text';
-    const selectedColor = disabled ? 'textDisabled' : 'primary';
+    const selectedColor = disabled
+        ? 'textDisabled'
+        : secondary
+        ? 'danger'
+        : 'primary';
     return (
         <Pressable
             onPress={disabled ? undefined : onPress}
@@ -70,7 +83,13 @@ export function PanelRow({
             }
             style={[
                 styles.row,
-                separatorBefore
+                secondary
+                    ? [
+                          styles.editorialRow,
+                          { borderBottomColor: colors.border },
+                      ]
+                    : null,
+                separatorBefore && !secondary
                     ? {
                           borderTopWidth: borderWidth.hairline,
                           borderTopColor: colors.border,
@@ -93,7 +112,8 @@ export function PanelRow({
                 </View>
             ) : null}
             <Text
-                size="md"
+                size={secondary ? 'editorialBody' : 'md'}
+                weight={secondary && (selected || danger) ? 'bold' : 'regular'}
                 color={color}
                 numberOfLines={1}
                 style={styles.label}
@@ -125,6 +145,12 @@ export function PanelRow({
 }
 
 const styles = StyleSheet.create({
+    editorialRow: {
+        minHeight: editorial.sectionRowHeight,
+        marginHorizontal: editorial.gutter,
+        paddingHorizontal: 0,
+        borderBottomWidth: editorial.rule,
+    },
     row: {
         minHeight: layout.hitTarget,
         flexDirection: 'row',

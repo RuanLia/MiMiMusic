@@ -1,6 +1,12 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { borderWidth, iconSize, radius, useColors } from '@/design';
+import {
+    borderWidth,
+    iconSize,
+    radius,
+    useColors,
+    useEditorialSecondary,
+} from '@/design';
 
 import { Icon } from './Icon';
 
@@ -16,20 +22,28 @@ interface CheckboxProps {
  */
 export function Checkbox({ checked, style }: CheckboxProps) {
     const colors = useColors();
+    const secondary = useEditorialSecondary();
+    const fill = secondary ? colors.danger : colors.primary;
     return (
         <View
             style={[
                 styles.box,
                 checked
                     ? {
-                          backgroundColor: colors.primary,
-                          borderColor: colors.primary,
+                          backgroundColor: fill,
+                          borderColor: fill,
                       }
                     : { borderColor: colors.border },
                 style,
             ]}
         >
-            {checked ? <Icon name="check" size="xs" color="onPrimary" /> : null}
+            {checked ? (
+                <Icon
+                    name="check"
+                    size="xs"
+                    color={secondary ? 'onDanger' : 'onPrimary'}
+                />
+            ) : null}
         </View>
     );
 }

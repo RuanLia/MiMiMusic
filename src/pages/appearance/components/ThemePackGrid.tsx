@@ -3,11 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { borderWidth, layout, radius, space, useColors } from '@/design';
-import {
-    gridColumnsForAvailable,
-    useGridColumns,
-} from '@/hooks/useGridColumns';
+import { editorial, space, useColors } from '@/design';
+import { gridColumnsForAvailable } from '@/hooks/useGridColumns';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
 import { useT } from '@/i18n';
 
@@ -31,9 +28,6 @@ interface ThemePackGridProps {
     onCreate(): void;
 }
 
-/** 主题卡的理想格宽：手机上算出来恰好是三列（适配前的硬编码值） */
-const THEME_CARD_IDEAL_WIDTH = 120;
-
 /** 主题网格：内置 + 用户主题 + 新建入口；点选即用、长按开菜单 */
 function ThemePackGrid({
     packs,
@@ -42,27 +36,23 @@ function ThemePackGrid({
     onOpenMenu,
     onCreate,
 }: ThemePackGridProps) {
-    // 等权卡片：宽屏加列铺满；手机上算出来仍是三列
-    const windowColumns = useGridColumns(THEME_CARD_IDEAL_WIDTH, 3);
     const layoutClass = useLayoutClass();
 
     const colors = useColors();
     const t = useT();
     const [gridWidth, setGridWidth] = useState(0);
-    // 三列定宽：百分比宽度与 gap 混用在 RN 上取整不稳，实测容器宽再均分。
-    // onLayout 量的是含内边距的外框，必须先扣掉两侧 gutter 才是可放卡片的内容宽——
-    // 少扣这一段，三张卡加间距就会超出内容区、被挤成一行两张。
-    // 再向下取整，免得亚像素余量让第三张换行
-    const contentWidth = gridWidth - layout.screenGutter * 2;
-    // 平板上网格坐在限宽的阅读列里，列数得按量到的列宽算、不能按窗口宽（否则 1280 宽的
-    // 窗口会往 680 的列里塞十列）；手机沿用按窗口算的旧路径，结果与今天一致
+    // 手机按样稿排两列；平板按实际阅读列宽增加列数。
+    const contentWidth = gridWidth - editorial.gutter * 2;
     const columns =
-        layoutClass !== 'phone' && contentWidth > 0
-            ? gridColumnsForAvailable(contentWidth, THEME_CARD_IDEAL_WIDTH, 3)
-            : windowColumns;
+        layoutClass === 'phone'
+            ? 2
+            : gridColumnsForAvailable(contentWidth, editorial.themeCardWidth);
     const cardWidth =
         contentWidth > 0
-            ? Math.floor((contentWidth - space.sm * (columns - 1)) / columns)
+            ? Math.floor(
+                  (contentWidth - editorial.themeCardGap * (columns - 1)) /
+                      columns,
+              )
             : undefined;
 
     return (
@@ -102,14 +92,11 @@ function ThemePackGrid({
                     accessibilityLabel={t('appearance.theme.create')}
                     style={[
                         styles.createCard,
-                        {
-                            width: cardWidth,
-                            borderColor: colors.border,
-                        },
+                        { width: cardWidth, borderColor: colors.textSecondary },
                     ]}
                 >
-                    <Icon name="plus" size="md" color="primary" />
-                    <Text size="sm" weight="medium" color="primary">
+                    <Icon name="plus" size="lg" color="textSecondary" />
+                    <Text size="sm" weight="medium" color="textSecondary">
                         {t('appearance.theme.create')}
                     </Text>
                 </Pressable>
@@ -178,14 +165,14 @@ const styles = StyleSheet.create({
     grid: {
         flexDirection: 'row',
         flexWrap: 'wrap',
-        gap: space.sm,
-        paddingHorizontal: layout.screenGutter,
+        gap: editorial.themeCardGap,
+        paddingHorizontal: editorial.gutter,
     },
     createCard: {
         // 与主题卡共用同一个高度常量；早先用 aspectRatio 反推，列宽一变就对不上
         height: THEME_PACK_CARD_HEIGHT,
-        borderRadius: radius.md,
-        borderWidth: borderWidth.hairline,
+        borderRadius: editorial.themeCardRadius,
+        borderWidth: editorial.rule,
         borderStyle: 'dashed',
         alignItems: 'center',
         justifyContent: 'center',

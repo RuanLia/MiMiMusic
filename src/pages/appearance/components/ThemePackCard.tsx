@@ -3,48 +3,39 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { Text } from '@/components/ui/Text';
-import { resolveBackgroundImageUri } from '@/core/theme';
 import {
-    borderWidth,
-    fontSize,
-    lineHeightMultiplier,
+    BUILTIN_DARK_PACK_ID,
+    BUILTIN_LIGHT_PACK_ID,
+    resolveBackgroundImageUri,
+} from '@/core/theme';
+import {
+    editorial,
+    editorialNavigation,
     radius,
     resolveThemeColors,
     space,
     useColors,
 } from '@/design';
+import { useT } from '@/i18n';
 
 import type { IconName } from '@/components/ui/icons.generated';
 import type { ThemePack } from '@/core/theme';
 
-/** 卡片右上角的绑定标记：当前 / 日间 / 夜间 */
 type ThemePackBadge = 'current' | 'day' | 'night';
 
 interface ThemePackCardProps {
     pack: ThemePack;
-    /** 显示名：内置主题由调用方给已翻译文案 */
     name: string;
     width: number;
     badges: readonly ThemePackBadge[];
-    /** 角标图标；日夜绑同一套时由调用方合成一个字形 */
     badgeIcon?: IconName;
     onPress(): void;
     onLongPress(): void;
     accessibilityLabel: string;
 }
 
-/**
- * 卡片总高定死：新建卡要与它严丝合缝地并排，而卡片高度不该随列宽变
- * = 上下内边距 + 缩览 + 间距 + 一行名称（行高显式给定，不吃字体度量的差异）
- */
-const NAME_LINE_HEIGHT = Math.round(fontSize.sm * lineHeightMultiplier.normal);
-const THEME_PACK_CARD_HEIGHT =
-    space.xs * 3 + 92 + NAME_LINE_HEIGHT + borderWidth.hairline * 2;
+const THEME_PACK_CARD_HEIGHT = editorial.themeCardHeight;
 
-/**
- * 单个主题的缩览卡：用该主题**自己**解析出的语义色画一张微缩界面
- * 有背景图时铺其烘焙位图并压同款幕布，卡片即所见
- */
 function ThemePackCard({
     pack,
     name,
@@ -56,42 +47,48 @@ function ThemePackCard({
     accessibilityLabel,
 }: ThemePackCardProps) {
     const colors = useColors();
+    const t = useT();
     const background = pack.background;
-    // 缩览要的是「这套主题长什么样」，与当前生效主题无关，故就地解析而非读全局；
-    // 带上控件不透明度，缩览里的顶栏条才与实机一致
-    const preview = resolveThemeColors(
-        pack.scheme,
-        pack.colors,
-        background?.surfaceOpacity ?? null,
-    );
-    const backgroundUri = background
-        ? resolveBackgroundImageUri(background.fileName)
-        : undefined;
-    const selected = badges.length > 0;
+    const backgroundUri =
+        background && resolveBackgroundImageUri(background.fileName);
+    const builtin =
+        pack.id === BUILTIN_LIGHT_PACK_ID || pack.id === BUILTIN_DARK_PACK_ID;
+    const preview = builtin
+        ? editorialNavigation[pack.scheme]
+        : resolveThemeColors(
+              pack.scheme,
+              pack.colors,
+              background?.surfaceOpacity ?? null,
+          );
+    const badge = badges.length > 1 ? 'both' : badges[0];
     return (
         <Pressable
             onPress={onPress}
             onLongPress={onLongPress}
             accessibilityRole="button"
             accessibilityLabel={accessibilityLabel}
-            accessibilityState={{ selected }}
+            accessibilityState={{ selected: !!badge }}
             style={[
                 styles.card,
                 {
                     width,
                     backgroundColor: colors.surface,
-                    borderColor: selected ? colors.primary : colors.border,
+                    borderColor: badge ? colors.text : colors.border,
+                    borderWidth: badge ? editorial.heavyRule : editorial.rule,
                 },
             ]}
         >
             <View
                 style={[
                     styles.preview,
-                    { backgroundColor: preview.background },
+                    {
+                        backgroundColor: preview.background,
+                        borderColor: preview.border,
+                    },
                 ]}
                 importantForAccessibility="no"
             >
-                {backgroundUri ? (
+                {background && backgroundUri ? (
                     <>
                         <Image
                             source={backgroundUri}
@@ -105,62 +102,60 @@ function ThemePackCard({
                                 StyleSheet.absoluteFill,
                                 {
                                     backgroundColor: preview.background,
-                                    opacity: 1 - background!.visibility,
+                                    opacity: 1 - background.visibility,
                                 },
                             ]}
                         />
                     </>
-                ) : null}
-                {/* 有壁纸时不画这套微缩控件：壁纸本身就是这套主题的辨识物，
-                    压几条色块上去只是把它糊住。无壁纸时它们是唯一的信息来源 */}
-                {backgroundUri ? null : (
+                ) : (
                     <>
                         <View
                             style={[
-                                styles.previewBar,
-                                { backgroundColor: preview.surface },
+                                styles.line,
+                                { backgroundColor: preview.text },
                             ]}
                         />
-                        <View style={styles.previewBody}>
-                            <View
-                                style={[
-                                    styles.previewLine,
-                                    { backgroundColor: preview.text },
-                                ]}
-                            />
-                            <View
-                                style={[
-                                    styles.previewLineShort,
-                                    { backgroundColor: preview.textSecondary },
-                                ]}
-                            />
-                            <View
-                                style={[
-                                    styles.previewAccent,
-                                    { backgroundColor: preview.primary },
-                                ]}
-                            />
-                        </View>
+                        <View
+                            style={[
+                                styles.line,
+                                styles.short,
+                                { backgroundColor: preview.coverBorder },
+                            ]}
+                        />
+                        <View
+                            style={[
+                                styles.line,
+                                styles.accent,
+                                {
+                                    backgroundColor: builtin
+                                        ? preview.danger
+                                        : preview.primary,
+                                },
+                            ]}
+                        />
                     </>
                 )}
             </View>
-            <Text
-                size="sm"
-                weight={selected ? 'bold' : 'medium'}
-                lineHeight="normal"
-                numberOfLines={1}
-                style={styles.name}
-            >
+            <Text size="editorialBody" weight="bold" numberOfLines={1}>
                 {name}
             </Text>
-            {/* 语义由卡片的 accessibilityLabel 承载，图标本身是装饰性的 */}
-            {selected && badgeIcon ? (
+            {badge ? (
                 <View
-                    style={[styles.badge, { backgroundColor: colors.primary }]}
+                    style={[
+                        styles.badge,
+                        {
+                            borderColor: colors.danger,
+                            backgroundColor: colors.background,
+                        },
+                    ]}
                     importantForAccessibility="no"
                 >
-                    {/* sm 而非 xs：sun 有九条射线、sun-moon 五段路径，14dp 会糊 */}
-                    <Icon name={badgeIcon} size="sm" color="onPrimary" />
+                    <Text size="editorialStamp" color="danger" weight="black">
+                        {t(`appearance.theme.badge.${badge}`)}
+                    </Text>
+                    {badgeIcon ? (
+                        <Icon name={badgeIcon} size="xs" color="danger" />
+                    ) : null}
                 </View>
             ) : null}
         </Pressable>
@@ -170,44 +165,34 @@ function ThemePackCard({
 const styles = StyleSheet.create({
     card: {
         height: THEME_PACK_CARD_HEIGHT,
-        padding: space.xs,
-        borderRadius: radius.md,
-        borderWidth: borderWidth.hairline,
-        gap: space.xs,
+        padding: editorial.themeCardInset,
+        borderRadius: editorial.themeCardRadius,
+        gap: editorial.rowPadding,
         overflow: 'hidden',
     },
-    /** 吃掉名称行之外的全部高度：卡片定高后缩览不必再自带高度 */
     preview: {
-        flex: 1,
-        borderRadius: radius.sm,
+        height: editorial.themePreviewHeight,
+        borderRadius: radius.md,
+        borderWidth: editorial.rule,
+        padding: space.md,
+        gap: editorial.themePreviewGap,
         overflow: 'hidden',
     },
-    previewBar: { height: space.sm },
-    previewBody: {
-        flex: 1,
-        justifyContent: 'center',
-        gap: space.xs,
-        paddingHorizontal: space.xs,
-    },
-    previewLine: { width: '80%', height: 3, borderRadius: radius.full },
-    previewLineShort: { width: '55%', height: 3, borderRadius: radius.full },
-    previewAccent: {
-        width: '45%',
-        height: space.xs,
-        borderRadius: radius.full,
-        marginTop: space.xs,
-    },
-    name: { textAlign: 'center' },
+    line: { height: editorial.themePreviewLine, borderRadius: radius.full },
+    short: { width: '62%' },
+    accent: { width: '34%' },
     badge: {
         position: 'absolute',
-        top: space.sm,
-        right: space.sm,
-        // 内容恒为一个 xs 图标，故定死方形而非按文字撑开
-        width: 20,
-        height: 20,
-        borderRadius: radius.full,
+        top: editorial.themeCardInset,
+        right: editorial.themeCardInset,
+        flexDirection: 'row',
         alignItems: 'center',
-        justifyContent: 'center',
+        gap: space.xs,
+        paddingHorizontal: editorial.drawerStampInset,
+        paddingVertical: editorial.drawerStampPadding,
+        borderWidth: editorial.heavyRule,
+        borderRadius: editorial.stampRadius,
+        transform: [{ rotate: editorial.stampRotation }],
     },
 });
 

@@ -27,6 +27,7 @@ jest.mock('@react-navigation/native', () => ({
 jest.mock('react-native-safe-area-context', () => ({
     useSafeAreaInsets: () => ({ top: 0, bottom: 0 }),
 }));
+jest.mock('@/design', () => ({ EditorialScope: 'EditorialScope' }));
 jest.mock('@/components/layout/Screen', () => ({ Screen: 'Screen' }));
 jest.mock('@/components/overlay', () => ({
     useHasBlockingOverlay: () => mockBlocked(),
@@ -64,6 +65,7 @@ it('默认进入音乐但不抢播，点发现卡片后只播放一次并切回�
     expect(props('PlayerHome').queueName).toBeUndefined();
     expect(mockPlayAll).not.toHaveBeenCalled();
     switchTab('discover');
+    expect(props('EditorialScope').enabled).not.toBe(false);
     act(() => props('DiscoverPage').onPlay('榜单', mockQueue));
     expect(mockPlayAll).toHaveBeenCalledTimes(1);
     expect(props('PlayerHome').queueName).toBe('榜单');

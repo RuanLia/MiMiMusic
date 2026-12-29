@@ -77,7 +77,7 @@ function PluginSubscriptionPanelView({
 
     return (
         <View style={styles.root}>
-            <Text size="xl" weight="bold" lineHeight="tight">
+            <Text size="xl" font="editorial" weight="bold" lineHeight="tight">
                 {isEdit
                     ? t('pluginSubscriptionPanel.edit.title')
                     : t('pluginSubscriptionPanel.add.title')}
@@ -136,6 +136,7 @@ function PluginSubscriptionPanelView({
 /** 订阅源编辑面板：`showPluginSubscriptionPanel({ source?, onSubmit })`；取消/返回键/backdrop → 关闭不落库 */
 export const showPluginSubscriptionPanel = definePanel(
     PluginSubscriptionPanelView,
+    { variant: 'editorial' },
 );
 
 const styles = StyleSheet.create({

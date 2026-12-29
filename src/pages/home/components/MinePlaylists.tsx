@@ -1,29 +1,18 @@
 import { useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { showToast } from '@/components/overlay';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { ListItem } from '@/components/ui/ListItem';
-import { MediaCover } from '@/components/ui/MediaCover';
 import { Text } from '@/components/ui/Text';
-import { localMusic } from '@/core/localMusic';
 import { LOCAL_PLAYLIST_TITLE_MAX_LENGTH, playlist } from '@/core/playlist';
-import { layout, mixSrgb, radius, space, useColors } from '@/design';
+import { editorial, layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { promptImportMediaFromPlugins } from '@/widgets/overlays/importMedia';
 import { showTextPromptPanel } from '@/widgets/overlays/TextPromptPanel';
 
 import type { LocalPlaylist } from '@/core/playlist';
-import type { MusicItem } from '@/types';
-
-type PlayPlaylist = (title: string, items: readonly MusicItem[]) => void;
-
-function importPlaylist() {
-    promptImportMediaFromPlugins('playlist');
-}
-
 function PlaylistActions() {
     const t = useT();
     const navigation = useNavigation();
@@ -51,20 +40,10 @@ function PlaylistActions() {
                 color="textSecondary"
                 style={styles.heading}
                 numberOfLines={1}
+                size="sm"
             >
                 {t('home.mine.created')}
             </Text>
-            <Button
-                icon="download"
-                variant="ghost"
-                tone="neutral"
-                size="sm"
-                accessibilityLabel={t('importMedia.playlist')}
-                style={styles.button}
-                onPress={importPlaylist}
-            >
-                {t('home.mine.import')}
-            </Button>
             <Button
                 icon="plus"
                 variant="ghost"
@@ -89,108 +68,66 @@ function PlaylistActions() {
     );
 }
 
-function PlaylistIcon({
-    name,
-}: {
-    name: 'heart-filled' | 'folder-open' | 'download';
-}) {
-    const colors = useColors();
-    const accent =
-        name === 'heart-filled'
-            ? colors.primary
-            : name === 'folder-open'
-            ? colors.success
-            : colors.info;
-    return (
-        <LinearGradient
-            colors={[
-                mixSrgb(accent, colors.coverVeil, 0.16),
-                mixSrgb(accent, colors.coverVeil, 0.6),
-            ]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.icon}
-        >
-            <Icon name={name} color="coverText" size="lg" />
-        </LinearGradient>
-    );
-}
-
 function PlaylistEntry({
-    item,
+    position,
     title,
     subtitle,
     onPress,
-    onDetails,
 }: {
-    item?: LocalPlaylist;
+    position: number;
     title: string;
     subtitle: string;
     onPress: () => void;
-    onDetails?: () => void;
 }) {
-    const t = useT();
+    const colors = useColors();
     return (
-        <ListItem
-            onPress={onPress}
-            accessibilityLabel={`${title}，${subtitle}`}
-            leading={
-                item && (item.artwork || item.kind !== 'favorite') ? (
-                    <MediaCover
-                        source={item.artwork}
-                        size={layout.listRowMinHeight}
-                        radius={radius.lg}
-                        fallbackIcon={
-                            item.kind === 'favorite' ? 'heart' : 'list-music'
-                        }
-                    />
-                ) : (
-                    <PlaylistIcon
-                        name={
-                            item
-                                ? 'heart-filled'
-                                : onDetails
-                                ? 'folder-open'
-                                : 'download'
-                        }
-                    />
-                )
-            }
-            title={
-                <Text size="md" weight="medium" numberOfLines={1}>
-                    {title}
-                </Text>
-            }
-            subtitle={
-                <Text size="sm" color="textSecondary" numberOfLines={1}>
-                    {subtitle}
-                </Text>
-            }
-            trailing={
-                onDetails ? (
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        style={styles.button}
-                        onPress={onDetails}
-                        accessibilityLabel={`${title} · ${t(
-                            'home.mine.details',
-                        )}`}
+        <View style={[styles.row, { borderBottomColor: colors.border }]}>
+            <ListItem
+                onPress={onPress}
+                accessibilityLabel={`${title}，${subtitle}`}
+                leading={
+                    <Text
+                        font="editorial"
+                        weight="black"
+                        color="textSecondary"
+                        style={styles.number}
                     >
-                        {t('home.mine.details')}
-                    </Button>
-                ) : undefined
-            }
-        />
+                        {String(position).padStart(2, '0')}
+                    </Text>
+                }
+                title={
+                    <Text
+                        size="editorialBody"
+                        weight="medium"
+                        numberOfLines={1}
+                    >
+                        {title}
+                    </Text>
+                }
+                subtitle={
+                    <Text size="xs" color="textSecondary" numberOfLines={1}>
+                        {subtitle}
+                    </Text>
+                }
+                trailing={
+                    <Icon
+                        name="chevron-right"
+                        color="textSecondary"
+                        size="sm"
+                    />
+                }
+                trailingInline
+            />
+        </View>
     );
 }
 
 function MinePlaylistRow({
     item,
-    onPlay,
+    position = 1,
 }: {
     item: LocalPlaylist;
-    onPlay: PlayPlaylist;
+    position?: number;
 }) {
     const t = useT();
     const navigation = useNavigation();
@@ -198,32 +135,26 @@ function MinePlaylistRow({
         item.kind === 'favorite'
             ? t('home.mine.liked')
             : item.title.trim() || t('media.unknownTitle');
-    const details = () =>
-        navigation.navigate('PlaylistDetail', { id: item.id });
-    async function play() {
-        // 摘要不带歌曲，点击才按歌单自身排序加载完整队列。
-        let detail;
-        try {
-            detail = await playlist.loadLocalPlaylist(item.id);
-        } catch {
-            showToast(t('feedback.loadFailed'), { type: 'error' });
-            return;
-        }
-        if (!detail) {
-            showToast(t('playlistDetail.notFound'), { type: 'error' });
-        } else if (!detail.musicList.length) {
-            details();
-        } else {
-            onPlay(title, detail.musicList);
-        }
-    }
     return (
         <PlaylistEntry
-            item={item}
+            position={position}
             title={title}
             subtitle={t('media.songCount', { count: item.musicCount })}
-            onPress={item.musicCount ? play : details}
-            onDetails={details}
+            onPress={() =>
+                navigation.navigate('PlaylistDetail', { id: item.id })
+            }
+        />
+    );
+}
+
+function MineImportRow({ position }: { position: number }) {
+    const t = useT();
+    return (
+        <PlaylistEntry
+            position={position}
+            title={t('home.mine.importPlaylist')}
+            subtitle={t('home.mine.importHint')}
+            onPress={() => promptImportMediaFromPlugins('playlist')}
         />
     );
 }
@@ -231,40 +162,15 @@ function MinePlaylistRow({
 function MinePlaylistHeader({
     favorite,
     empty,
-    onPlay,
 }: {
     favorite?: LocalPlaylist;
     empty: boolean;
-    onPlay: PlayPlaylist;
 }) {
-    const navigation = useNavigation();
     const t = useT();
-    const openLocal = () => navigation.navigate('LocalMusic');
-    const localTitle = t('localMusic.title');
-    function playLocal() {
-        const items = localMusic.getMusicList();
-        if (items.length) onPlay(localTitle, items);
-        else openLocal();
-    }
     return (
         <View>
             <PlaylistActions />
-            {favorite ? (
-                <MinePlaylistRow item={favorite} onPlay={onPlay} />
-            ) : null}
-            {Platform.OS === 'android' ? (
-                <PlaylistEntry
-                    title={localTitle}
-                    subtitle={t('home.mine.localHint')}
-                    onPress={playLocal}
-                    onDetails={openLocal}
-                />
-            ) : null}
-            <PlaylistEntry
-                title={t('home.mine.importPlaylist')}
-                subtitle={t('home.mine.importHint')}
-                onPress={importPlaylist}
-            />
+            {favorite ? <MinePlaylistRow item={favorite} position={1} /> : null}
             {empty ? (
                 <Text size="sm" color="textSecondary" style={styles.empty}>
                     {t('home.mine.noPlaylists')}
@@ -273,25 +179,21 @@ function MinePlaylistHeader({
         </View>
     );
 }
-
 const styles = StyleSheet.create({
     actions: {
         flexDirection: 'row',
         alignItems: 'center',
         gap: space.xs,
-        paddingHorizontal: layout.screenGutter,
+        paddingHorizontal: editorial.gutter,
         minHeight: layout.listRowMinHeight,
     },
-    heading: { flex: 1 },
+    heading: { flex: 1, minWidth: 0 },
     button: { paddingHorizontal: space.xs, minWidth: layout.hitTarget },
-    icon: {
-        width: layout.listRowMinHeight,
-        height: layout.listRowMinHeight,
-        borderRadius: radius.lg,
-        alignItems: 'center',
-        justifyContent: 'center',
+    row: {
+        marginHorizontal: editorial.gutter - layout.screenGutter,
+        borderBottomWidth: editorial.rule,
     },
+    number: { width: editorial.rowNumberWidth },
     empty: { paddingVertical: space.xl, textAlign: 'center' },
 });
-
-export { MinePlaylistHeader, MinePlaylistRow };
+export { MinePlaylistHeader, MinePlaylistRow, MineImportRow };

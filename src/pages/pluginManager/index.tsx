@@ -11,7 +11,13 @@ import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { Spinner } from '@/components/ui/Spinner';
 import { Text } from '@/components/ui/Text';
 import { pluginManager, usePlugins } from '@/core/plugin';
-import { borderWidth, layout, space, useColors } from '@/design';
+import {
+    EditorialScope,
+    borderWidth,
+    layout,
+    space,
+    useEditorialPalette,
+} from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useLayoutClass } from '@/hooks/useLayoutClass';
@@ -34,7 +40,7 @@ import type { Plugin } from '@/core/plugin';
  */
 export default function PluginManagerScreen() {
     const t = useT();
-    const colors = useColors();
+    const colors = useEditorialPalette();
     const plugins = usePlugins();
     const back = useBackAction();
     const nav = useNavigation();
@@ -69,6 +75,8 @@ export default function PluginManagerScreen() {
         // 无订阅源则同步无从谈起，置灰；每次开菜单现读（订阅源在子页编辑）
         const hasSubscriptions = pluginManager.getSubscriptions().length > 0;
         showActionSheetPanel({
+            variant: 'editorial',
+            title: t('pluginManager.title'),
             items: [
                 {
                     icon: 'refresh-cw',
@@ -137,166 +145,178 @@ export default function PluginManagerScreen() {
         ) : wide ? (
             <PluginRow
                 plugin={item}
-                position={index + 1}
                 onLongPress={select.enter}
                 onPress={setSelectedPlatform}
                 selected={item.platform === activePlatform}
             />
         ) : (
-            <PluginRow
-                plugin={item}
-                position={index + 1}
-                onLongPress={select.enter}
-            />
+            <PluginRow plugin={item} onLongPress={select.enter} />
         );
         // 横屏双栏的左栏本身就是一列，不再套；其余（含平板竖屏三种模式）收进媒体行内容列，手机原样返回
         return wide ? row : <ContentColumn kind="list">{row}</ContentColumn>;
     };
 
     return (
-        <Screen edges={['bottom']}>
-            {sort.sorting ? (
-                <AppBar
-                    contentWidth="list"
-                    title={t('pluginManager.sorting.title')}
-                    leading={{
-                        icon: 'x',
-                        label: t('pluginManager.sorting.a11y.cancel'),
-                        onPress: sort.cancel,
-                        tone: 'textSecondary',
-                    }}
-                    actions={[
-                        {
-                            icon: 'check',
-                            label: t('pluginManager.sorting.a11y.confirm'),
-                            onPress: sort.confirm,
-                            tone: 'primary',
-                        },
-                    ]}
-                    style={{ backgroundColor: colors.primarySoft }}
-                />
-            ) : select.selecting ? (
-                <AppBar
-                    contentWidth="list"
-                    title={t('pluginManager.selecting.title', {
-                        count: select.selected.size,
-                    })}
-                    leading={{
-                        icon: 'x',
-                        label: t('pluginManager.selecting.a11y.exit'),
-                        onPress: select.exit,
-                        tone: 'textSecondary',
-                    }}
-                    actions={[
-                        {
-                            icon: 'list-checks',
-                            label: select.allSelected
-                                ? t('pluginManager.selecting.a11y.deselectAll')
-                                : t('pluginManager.selecting.a11y.selectAll'),
-                            onPress: select.toggleAll,
-                        },
-                        {
-                            icon: 'trash-2',
-                            label: t('pluginManager.selecting.a11y.uninstall'),
-                            onPress: select.uninstallSelected,
-                            disabled: select.selected.size === 0,
-                            tone: 'danger',
-                        },
-                        {
-                            icon: 'refresh-cw',
-                            label: t('pluginManager.selecting.a11y.update'),
-                            onPress: select.updateSelected,
-                            disabled: select.selected.size === 0,
-                        },
-                    ]}
-                    style={{ backgroundColor: colors.primarySoft }}
-                />
-            ) : (
-                <AppBar
-                    // 横屏双栏时顶栏通栏（返回键落在左栏边线），单列时对齐内容列
-                    contentWidth={wide ? undefined : 'list'}
-                    title={t('pluginManager.title')}
-                    leading={back}
-                    actions={[
-                        {
-                            icon: 'plus',
-                            label: t('pluginManager.a11y.addPlugin'),
-                            onPress: promptAdd,
-                        },
-                    ]}
-                    overflow={{ onPress: openMenu }}
-                />
-            )}
-            {!sort.sorting && busy ? (
-                <View
-                    accessible
-                    accessibilityRole="progressbar"
-                    accessibilityLiveRegion="polite"
-                    accessibilityLabel={busyLabel}
-                    style={styles.busyBanner}
-                >
-                    {/* 行首槽对齐列表行的序号列，spinner 不再凸出到左侧 */}
-                    <View style={styles.busyLeading}>
-                        <Spinner size="sm" color="textSecondary" />
-                    </View>
-                    <Text size="sm" color="textSecondary">
-                        {busyLabel}
-                    </Text>
-                </View>
-            ) : null}
-            {!sort.sorting && !select.selecting && plugins.length === 0 ? (
-                <ContentUnavailable
-                    icon="inbox"
-                    title={t('pluginManager.empty')}
-                    style={styles.empty}
-                />
-            ) : landscape ? (
-                <View style={styles.panes}>
+        <EditorialScope darkAware secondary>
+            <Screen edges={['bottom']}>
+                {sort.sorting ? (
+                    <AppBar
+                        variant="editorial"
+                        edition="01"
+                        contentWidth="list"
+                        title={t('pluginManager.sorting.title')}
+                        leading={{
+                            icon: 'x',
+                            label: t('pluginManager.sorting.a11y.cancel'),
+                            onPress: sort.cancel,
+                            tone: 'textSecondary',
+                        }}
+                        actions={[
+                            {
+                                icon: 'check',
+                                label: t('pluginManager.sorting.a11y.confirm'),
+                                onPress: sort.confirm,
+                                tone: 'danger',
+                            },
+                        ]}
+                    />
+                ) : select.selecting ? (
+                    <AppBar
+                        variant="editorial"
+                        edition="01"
+                        contentWidth="list"
+                        title={t('pluginManager.selecting.title', {
+                            count: select.selected.size,
+                        })}
+                        leading={{
+                            icon: 'x',
+                            label: t('pluginManager.selecting.a11y.exit'),
+                            onPress: select.exit,
+                            tone: 'textSecondary',
+                        }}
+                        actions={[
+                            {
+                                icon: 'list-checks',
+                                label: select.allSelected
+                                    ? t(
+                                          'pluginManager.selecting.a11y.deselectAll',
+                                      )
+                                    : t(
+                                          'pluginManager.selecting.a11y.selectAll',
+                                      ),
+                                onPress: select.toggleAll,
+                            },
+                            {
+                                icon: 'trash-2',
+                                label: t(
+                                    'pluginManager.selecting.a11y.uninstall',
+                                ),
+                                onPress: select.uninstallSelected,
+                                disabled: select.selected.size === 0,
+                                tone: 'danger',
+                            },
+                            {
+                                icon: 'refresh-cw',
+                                label: t('pluginManager.selecting.a11y.update'),
+                                onPress: select.updateSelected,
+                                disabled: select.selected.size === 0,
+                            },
+                        ]}
+                    />
+                ) : (
+                    <AppBar
+                        variant="editorial"
+                        edition="01"
+                        contentWidth={wide ? undefined : 'list'}
+                        title={t('pluginManager.title')}
+                        leading={back}
+                        actions={[
+                            {
+                                icon: 'plus',
+                                label: t('pluginManager.a11y.addPlugin'),
+                                onPress: promptAdd,
+                            },
+                        ]}
+                        overflow={{ onPress: openMenu }}
+                    />
+                )}
+                {!sort.sorting && busy ? (
                     <View
-                        style={
-                            wide
-                                ? [
-                                      styles.listPane,
-                                      { borderRightColor: colors.border },
-                                  ]
-                                : styles.empty
-                        }
+                        accessible
+                        accessibilityRole="progressbar"
+                        accessibilityLiveRegion="polite"
+                        accessibilityLabel={busyLabel}
+                        style={[
+                            styles.busyBanner,
+                            { backgroundColor: colors.text },
+                        ]}
                     >
+                        <View style={styles.busyLeading}>
+                            <Spinner size="sm" color="background" />
+                        </View>
+                        <Text size="editorialCaption" color="background">
+                            {busyLabel}
+                        </Text>
+                    </View>
+                ) : null}
+                {!sort.sorting && !select.selecting && plugins.length === 0 ? (
+                    <ContentUnavailable
+                        icon="inbox"
+                        title={t('pluginManager.empty')}
+                        style={styles.empty}
+                    />
+                ) : landscape ? (
+                    <View style={styles.panes}>
+                        <View
+                            style={
+                                wide
+                                    ? [
+                                          styles.listPane,
+                                          { borderRightColor: colors.border },
+                                      ]
+                                    : styles.empty
+                            }
+                        >
+                            <FlashList
+                                data={data}
+                                keyExtractor={item => item.platform}
+                                renderItem={renderRow}
+                                extraData={activePlatform}
+                                maintainVisibleContentPosition={{
+                                    disabled: true,
+                                }}
+                            />
+                        </View>
+                        {wide && activePlatform ? (
+                            <View style={styles.detailsPane}>
+                                <View
+                                    style={[
+                                        styles.detailsColumn,
+                                        detailsColumn,
+                                    ]}
+                                >
+                                    <PluginDetails
+                                        key={activePlatform}
+                                        platform={activePlatform}
+                                        active
+                                        onGone={onDetailsGone}
+                                    />
+                                </View>
+                            </View>
+                        ) : null}
+                    </View>
+                ) : (
+                    <PaperPane width="list">
                         <FlashList
                             data={data}
                             keyExtractor={item => item.platform}
                             renderItem={renderRow}
-                            extraData={activePlatform}
                             maintainVisibleContentPosition={{ disabled: true }}
                         />
-                    </View>
-                    {wide && activePlatform ? (
-                        // 外壳满高 flex:1（row 轴），内层列容器再限宽居中（column 轴上 alignSelf 才是水平居中）
-                        <View style={styles.detailsPane}>
-                            <View style={[styles.detailsColumn, detailsColumn]}>
-                                {/* key：换插件重挂正文，滚动位与导入中的 ref 不串 */}
-                                <PluginDetails
-                                    key={activePlatform}
-                                    platform={activePlatform}
-                                    active
-                                    onGone={onDetailsGone}
-                                />
-                            </View>
-                        </View>
-                    ) : null}
-                </View>
-            ) : (
-                // 平板横屏的排序 / 多选态与竖屏：单列坐在纸上（手机原样返回 children）
-                <PaperPane width="list">
-                    <FlashList
-                        data={data}
-                        keyExtractor={item => item.platform}
-                        renderItem={renderRow}
-                        maintainVisibleContentPosition={{ disabled: true }}
-                    />
-                </PaperPane>
-            )}
-        </Screen>
+                    </PaperPane>
+                )}
+            </Screen>
+        </EditorialScope>
     );
 }
 

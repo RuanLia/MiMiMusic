@@ -6,12 +6,13 @@
 
 个人 Android 音乐播放器，面向手机使用。
 
-[English](./readme-en.md) · [更新记录](./changelog.md)
+[English](./readme-en.md) · [更新记录](./changelog.md) · [源码 v1.0.3](https://github.com/RuanLia/MiMiMusic/tree/v1.0.3)
 
 </div>
 
 ## 改造内容
 
+- B2 编辑杂志风格：发现、音乐、我的、全屏歌词、设置侧栏和二级设置页统一使用纸面与深青排版。
 - 首页分为「发现」「音乐」「我的」，启动后直接进入音乐页。
 - 在音乐页上下滑动切歌，点击封面播放或暂停，双击封面收藏。
 - 点击歌词进入全屏歌词，点歌词行可跳转播放位置。
@@ -20,19 +21,19 @@
 
 ## 实机截图
 
-截图来自 Android 实机验收，使用本地演示曲目。
+以下为 B2 版本在小米 Android 真机上的验收截图。个人资料已遮盖，歌词以原创示例文字替换。
 
-| 正在播放 | 全屏歌词 |
+| 音乐 | 全屏歌词 |
 |---|---|
-| <img src="./.imgs/mimi-shots/player.png" width="300" alt="音乐页与播放控件"> | <img src="./.imgs/mimi-shots/lyrics.png" width="300" alt="全屏歌词与歌词跳转"> |
+| <img src="./.imgs/mimi-shots/player.png" width="300" alt="B2 音乐页的大字歌名、相纸封面和播放控件"> | <img src="./.imgs/mimi-shots/lyrics.png" width="300" alt="米白纸面全屏歌词与朱红当前行标记"> |
 
-| 我的 | 默认侧栏 |
+| 发现 · 推荐歌单 | 发现 · 榜单 |
 |---|---|
-| <img src="./.imgs/mimi-shots/mine.png" width="300" alt="歌单、下载、历史和本地音乐入口"> | <img src="./.imgs/mimi-shots/drawer.png" width="300" alt="咪咪静听默认侧栏"> |
+| <img src="./.imgs/mimi-shots/discover.png" width="300" alt="发现页刊头、搜索和双栏歌单"> | <img src="./.imgs/mimi-shots/charts.png" width="300" alt="发现页编号榜单"> |
 
-| 自定义资料 |
-|---|
-| <img src="./.imgs/mimi-shots/custom-profile.png" width="300" alt="自定义头像和侧栏名称"> |
+| 设置侧栏 | 外观与主题 |
+|---|---|
+| <img src="./.imgs/mimi-shots/drawer.png" width="300" alt="B2 编号设置侧栏"> | <img src="./.imgs/mimi-shots/appearance.png" width="300" alt="B2 浅色与深色主题选择"> |
 
 ## 插件与音乐
 

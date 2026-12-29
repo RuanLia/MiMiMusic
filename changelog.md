@@ -6,6 +6,8 @@
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-29
+
 ### 新增
 
 - 支持在首页上下滑动切歌，双击封面加入我喜欢
@@ -15,6 +17,9 @@
 ### 变更
 
 - 调整底部导航为发现、音乐和我的，打开应用直接进入音乐页
+- 调整播放页的歌名排版，歌手和来源分栏显示
+- 调整发现页和全屏歌词的排版，底色与播放页一致
+- 调整「我的」、侧边栏和设置页面的排版
 - 优化了关闭移动网络播放后的提示，可以直接跳到设置开启（#784）
 
 ### Added
@@ -26,6 +31,9 @@
 ### Changed
 
 - Discover, Music and Mine are now in the bottom bar, with Music opening by default
+- Larger song titles and separate artist and source columns on the player screen
+- Discover and full-screen lyrics now share the player’s paper background and typography
+- Updated layouts for Mine, the sidebar and settings
 - Clearer message when mobile data playback is off, with a button to open Settings (#784)
 
 ## [1.0.2] - 2026-12-20

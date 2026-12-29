@@ -130,7 +130,8 @@ function ThirdPartyLicensesPanelView({ close }: OverlayProps<void, void>) {
         <View style={landscape ? styles.fill : { height: portraitHeight }}>
             <View style={styles.header}>
                 <Text
-                    size="lg"
+                    size="xl"
+                    font="editorial"
                     weight="bold"
                     numberOfLines={1}
                     accessibilityRole="header"
@@ -197,4 +198,5 @@ const styles = StyleSheet.create({
 /** 第三方开源许可面板：开源与条款区的去处 */
 export const showThirdPartyLicensesPanel = definePanel(
     ThirdPartyLicensesPanelView,
+    { variant: 'editorial' },
 );

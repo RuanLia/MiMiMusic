@@ -43,7 +43,8 @@ function RedistributionTermsPanelView({ close }: OverlayProps<void, void>) {
         <View style={landscape ? styles.fill : undefined}>
             <View style={styles.header}>
                 <Text
-                    size="lg"
+                    size="xl"
+                    font="editorial"
                     weight="bold"
                     numberOfLines={1}
                     accessibilityRole="header"
@@ -107,4 +108,5 @@ const styles = StyleSheet.create({
 /** 「二次开发约定」面板：开源与条款区的去处 */
 export const showRedistributionTermsPanel = definePanel(
     RedistributionTermsPanelView,
+    { variant: 'editorial' },
 );

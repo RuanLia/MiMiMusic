@@ -13,7 +13,7 @@ import {
     saveProfile,
     useConfig,
 } from '@/core/config';
-import { borderWidth, layout, radius, space, useColors } from '@/design';
+import { editorial, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { pickFile } from '@/infra/documentPicker';
 import { ProfileAvatar, ProfileBadge } from '@/widgets/Profile';
@@ -130,11 +130,10 @@ function ProfileSection() {
 
 const styles = StyleSheet.create({
     card: {
-        marginHorizontal: layout.screenGutter,
-        padding: space.lg,
+        marginHorizontal: editorial.gutter,
+        paddingVertical: space.md,
         gap: space.md,
-        borderRadius: radius.xl,
-        borderWidth: borderWidth.hairline,
+        borderBottomWidth: editorial.rule,
     },
     row: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
     actions: { alignItems: 'flex-start', gap: space.sm, flex: 1 },

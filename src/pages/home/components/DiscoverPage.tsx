@@ -6,14 +6,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { MediaCover } from '@/components/ui/MediaCover';
 import { Spinner } from '@/components/ui/Spinner';
 import { Text } from '@/components/ui/Text';
-import {
-    borderWidth,
-    layout,
-    opacity,
-    radius,
-    space,
-    useColors,
-} from '@/design';
+import { editorial, layout, opacity, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { mediaKey } from '@/utils/media';
@@ -43,7 +36,7 @@ function DiscoverPage({ onPlay }: { onPlay: DiscoverPlay }) {
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
         >
-            <View style={styles.header}>
+            <View style={[styles.header, { borderBottomColor: colors.text }]}>
                 <IconButton
                     icon="menu"
                     size="lg"
@@ -55,12 +48,21 @@ function DiscoverPage({ onPlay }: { onPlay: DiscoverPlay }) {
                     }}
                 />
                 <Text
-                    size="2xl"
-                    weight="bold"
-                    accessibilityRole="header"
-                    style={styles.fill}
+                    font="editorial"
+                    size="sm"
+                    weight="black"
+                    numberOfLines={1}
+                    style={styles.brand}
                 >
-                    {t('home.nav.discover')}
+                    {t('home.editorial.brand')}
+                </Text>
+                <Text
+                    size="editorialKicker"
+                    color="textSecondary"
+                    numberOfLines={1}
+                    style={styles.issue}
+                >
+                    {t('home.editorial.discoverIssue')}
                 </Text>
                 <IconButton
                     icon="search"
@@ -70,20 +72,34 @@ function DiscoverPage({ onPlay }: { onPlay: DiscoverPlay }) {
                     onPress={search}
                 />
             </View>
+            <Text
+                accessibilityRole="header"
+                font="editorial"
+                size="editorialName"
+                weight="black"
+                lineHeight="display"
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={editorial.nameMinScale}
+                style={styles.title}
+            >
+                {t('home.nav.discover')}
+            </Text>
             <Pressable
                 accessibilityRole="button"
                 onPress={search}
                 style={({ pressed }) => [
                     styles.search,
-                    {
-                        backgroundColor: colors.surfaceVariant,
-                        borderColor: colors.border,
-                    },
+                    { borderColor: colors.coverBorder },
                     pressed && styles.pressed,
                 ]}
             >
-                <Icon name="search" color="textSecondary" />
-                <Text color="textSecondary" style={styles.fill}>
+                <Icon name="search" color="text" size="md" />
+                <Text
+                    size="editorialCaption"
+                    color="textSecondary"
+                    style={styles.fill}
+                >
                     {t('home.discovery.search')}
                 </Text>
             </Pressable>
@@ -108,6 +124,7 @@ function DiscoverSection({
 }) {
     const t = useT();
     const navigation = useNavigation();
+    const colors = useColors();
     const grid = kind === 'playlist';
     const title = grid
         ? t('home.discovery.playlists')
@@ -131,10 +148,29 @@ function DiscoverSection({
                     pressed && styles.pressed,
                 ]}
             >
-                <Text size="lg" weight="bold" style={styles.fill}>
+                <Text
+                    size="editorialKicker"
+                    weight="bold"
+                    color="textSecondary"
+                    style={styles.number}
+                >
+                    {grid ? '01' : '02'}
+                </Text>
+                <Text
+                    font="editorial"
+                    size="editorialHeading"
+                    weight="black"
+                    style={styles.sectionTitle}
+                >
                     {title}
                 </Text>
-                <Text size="sm" color="textSecondary">
+                <View
+                    style={[
+                        styles.rule,
+                        { backgroundColor: colors.coverBorder },
+                    ]}
+                />
+                <Text size="xs" color="primary" weight="medium">
                     {t('home.discovery.seeAll')}
                 </Text>
                 <Icon name="chevron-right" size="sm" color="textSecondary" />
@@ -144,7 +180,7 @@ function DiscoverSection({
                     <Text
                         size="sm"
                         color="textSecondary"
-                        lineHeight="relaxed"
+                        lineHeight="normal"
                         style={styles.hint}
                     >
                         {grid
@@ -219,7 +255,13 @@ function DiscoverCard({
         }
     };
     return (
-        <View style={playlist ? styles.cell : styles.chart}>
+        <View
+            style={
+                playlist
+                    ? styles.cell
+                    : [styles.chart, { borderBottomColor: colors.border }]
+            }
+        >
             <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`${t('common.play')} ${title} · ${
@@ -234,7 +276,12 @@ function DiscoverCard({
                 ]}
             >
                 {playlist ? (
-                    <View style={styles.artwork}>
+                    <View
+                        style={[
+                            styles.artwork,
+                            { borderColor: colors.surface },
+                        ]}
+                    >
                         <MediaCover
                             source={firstNonBlank(item.artwork, item.coverImg)}
                             fallbackIcon="list-music"
@@ -243,7 +290,7 @@ function DiscoverCard({
                         <View
                             style={[
                                 styles.badge,
-                                { backgroundColor: colors.coverVeil },
+                                { backgroundColor: colors.surface },
                             ]}
                         >
                             {busy ? (
@@ -255,20 +302,26 @@ function DiscoverCard({
                     </View>
                 ) : (
                     <Text
-                        size="xl"
+                        font="editorial"
+                        size="2xl"
                         color="primary"
-                        weight="bold"
+                        weight="black"
                         style={styles.rank}
                     >
-                        {rank}
+                        {String(rank).padStart(2, '0')}
                     </Text>
                 )}
                 <View style={playlist ? styles.caption : styles.fill}>
-                    <Text weight="bold" numberOfLines={1}>
+                    <Text
+                        font="editorial"
+                        size="editorialBody"
+                        weight="bold"
+                        numberOfLines={playlist ? 2 : 1}
+                    >
                         {title}
                     </Text>
                     <Text
-                        size="sm"
+                        size="xs"
                         color="textSecondary"
                         numberOfLines={1}
                         style={styles.meta}
@@ -310,34 +363,43 @@ const styles = StyleSheet.create({
         width: '100%',
         maxWidth: layout.listContentMaxWidth,
         alignSelf: 'center',
-        paddingHorizontal: layout.screenGutter + space.xs,
+        paddingHorizontal: editorial.gutter,
         paddingBottom: space.xl,
     },
     header: {
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: layout.appBarHeight,
-        gap: space.xs,
+        gap: space.sm,
+        borderBottomWidth: editorial.heavyRule,
     },
-    fill: { flex: 1 },
+    brand: { flex: 1, letterSpacing: editorial.kickerTracking },
+    issue: { maxWidth: '46%', letterSpacing: editorial.issueTracking },
+    title: {
+        marginTop: space.lg,
+        marginBottom: space.md,
+        letterSpacing: editorial.nameTracking,
+    },
+    fill: { flex: 1, minWidth: 0 },
     search: {
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: layout.controlHeight.lg,
         gap: space.sm,
-        borderRadius: radius.full,
-        borderWidth: borderWidth.hairline,
-        paddingHorizontal: space.lg,
+        borderTopWidth: editorial.rule,
+        borderBottomWidth: editorial.rule,
         paddingVertical: space.sm,
-        marginTop: space.xs,
     },
-    section: { marginTop: space.lg },
+    section: { marginTop: space.xl },
     heading: {
         flexDirection: 'row',
         alignItems: 'center',
         minHeight: layout.hitTarget,
         gap: space.xs,
     },
+    number: { letterSpacing: editorial.issueTracking, marginRight: space.xs },
+    sectionTitle: { flexShrink: 1 },
+    rule: { flexGrow: 1, height: editorial.rule, marginHorizontal: space.sm },
     hint: { marginBottom: space.md },
     loading: {
         flexDirection: 'row',
@@ -356,8 +418,9 @@ const styles = StyleSheet.create({
     card: { gap: space.sm },
     artwork: {
         width: '100%',
-        aspectRatio: 1.25,
-        borderRadius: radius.xl,
+        aspectRatio: editorial.coverAspect,
+        borderWidth: editorial.coverBorder,
+        borderRadius: editorial.coverRadius,
         overflow: 'hidden',
         justifyContent: 'center',
     },
@@ -366,7 +429,7 @@ const styles = StyleSheet.create({
         right: space.sm,
         bottom: space.sm,
         padding: space.sm,
-        borderRadius: radius.full,
+        borderRadius: editorial.coverRadius,
     },
     caption: {
         paddingRight: layout.hitTarget,
@@ -374,7 +437,12 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     meta: { marginTop: space.xs },
-    chart: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+    chart: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.sm,
+        borderBottomWidth: editorial.rule,
+    },
     chartMain: {
         flex: 1,
         flexDirection: 'row',
@@ -382,14 +450,19 @@ const styles = StyleSheet.create({
         gap: space.md,
         minHeight: layout.listRowMinHeight + space.lg,
     },
-    rank: { width: space['2xl'], textAlign: 'center' },
+    rank: { width: editorial.rowNumberWidth, fontVariant: ['tabular-nums'] },
     details: {
         minWidth: layout.hitTarget,
         minHeight: layout.hitTarget,
         justifyContent: 'center',
         alignItems: 'flex-end',
     },
-    cardDetails: { position: 'absolute', right: space.sm, bottom: 0 },
+    cardDetails: {
+        position: 'absolute',
+        right: space.sm,
+        bottom: 0,
+        width: layout.hitTarget,
+    },
     pressed: { opacity: opacity.pressed },
 });
 

@@ -42,7 +42,12 @@ jest.mock('@/core/player', () => ({
     useDuration: () => 30,
 }));
 jest.mock('@/design', () => ({
-    useColors: () => ({}),
+    useColors: () => ({
+        background: 'paper',
+        coverVeil: 'black',
+        danger: 'stamp',
+    }),
+    editorial: {},
     duration: {},
     borderWidth: {},
     layout: {},
@@ -55,7 +60,7 @@ jest.mock('@/i18n', () => ({ useT: () => (key: string) => key }));
 let root: ReactTestRenderer;
 function renderList() {
     act(() => {
-        root = create(<FullLyrics onClose={mockClose} />);
+        root = create(<FullLyrics title="山岚" onClose={mockClose} />);
     });
     const { data, renderItem, extraData } = root.root.findByType(
         'List' as never,
@@ -106,4 +111,19 @@ it('没有歌词时只提示，不打开空白页', () => {
     act(() => root.root.findByType('Pressable' as never).props.onPress());
     expect(mockToast).toHaveBeenCalledWith('musicDetail.noLyric');
     expect(open).not.toHaveBeenCalled();
+});
+
+it('展开沿用纸面背景，仅当前行标记，收起不跳转进度', () => {
+    const { row } = renderList();
+    const sheet = root.root.findAllByType('View' as never)[0]!;
+    expect(sheet.props.style).toContainEqual({ backgroundColor: 'paper' });
+    expect(row(0).style).toContainEqual({ borderLeftColor: 'stamp' });
+    expect(row(1).style).toContainEqual({ borderLeftColor: 'paper' });
+    expect(row(0).children[0].props.color).toBe('text');
+    const close = root.root.findByProps({
+        accessibilityLabel: 'home.a11y.closeLyrics',
+    });
+    act(() => close.props.onPress());
+    expect(mockClose).toHaveBeenCalledTimes(1);
+    expect(mockSeek).not.toHaveBeenCalled();
 });

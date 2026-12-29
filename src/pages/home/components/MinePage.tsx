@@ -1,6 +1,5 @@
 import { DrawerActions, useNavigation } from '@react-navigation/native';
 import { FlashList } from '@shopify/flash-list';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useMemo, useState, type ReactElement } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -14,14 +13,17 @@ import { isDownloadSupported, useDownloadedList } from '@/core/download';
 import { useHistory } from '@/core/history';
 import { useLocalMusicList } from '@/core/localMusic';
 import { useLocalPlaylists } from '@/core/playlist';
-import { layout, mixSrgb, radius, space, useColors } from '@/design';
+import { editorial, layout, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 import { mediaKey } from '@/utils/media';
 import { MusicRow } from '@/widgets/MusicRow';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
-import { ProfileAvatar, ProfileBadge } from '@/widgets/Profile';
 
-import { MinePlaylistHeader, MinePlaylistRow } from './MinePlaylists';
+import {
+    MineImportRow,
+    MinePlaylistHeader,
+    MinePlaylistRow,
+} from './MinePlaylists';
 
 import type { LocalPlaylist } from '@/core/playlist';
 import type { MusicItem } from '@/types';
@@ -45,56 +47,98 @@ tabs.push('history');
 if (Platform.OS === 'android') tabs.push('local');
 
 function MineProfile() {
-    const navigation = useNavigation();
     const colors = useColors();
     const t = useT();
+    const navigation = useNavigation();
     const displayName = useConfig('app.displayName');
     const recent = useHistory().length;
     const liked = useLocalPlaylists()[0]?.musicCount ?? 0;
     return (
-        <LinearGradient
-            colors={[
-                mixSrgb(colors.background, colors.primary, 0.18),
-                colors.background,
-                mixSrgb(colors.background, colors.success, 0.24),
-            ]}
-            start={{ x: 0, y: 0.1 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.profile}
-        >
-            <View style={[styles.menu, { backgroundColor: colors.surface }]}>
+        <View>
+            <View style={styles.masthead}>
+                <Text
+                    font="editorial"
+                    size="sm"
+                    weight="black"
+                    color="primary"
+                    numberOfLines={1}
+                    style={styles.brand}
+                >
+                    {t('home.editorial.brand')}
+                </Text>
+                <Text
+                    size="editorialKicker"
+                    color="textSecondary"
+                    numberOfLines={1}
+                    style={styles.issue}
+                >
+                    {t('home.editorial.libraryIssue')}
+                </Text>
                 <IconButton
                     icon="menu"
-                    size="lg"
                     accessibilityLabel={t('home.a11y.openDrawer')}
                     onPress={() =>
                         navigation.dispatch(DrawerActions.openDrawer())
                     }
                 />
             </View>
-            <ProfileAvatar large />
-            <View style={styles.nameRow}>
+            <View style={styles.profile}>
                 <Text
-                    size="2xl"
-                    weight="bold"
+                    size="editorialKicker"
+                    color="textSecondary"
+                    style={styles.kicker}
+                >
+                    {t('home.editorial.library')}
+                </Text>
+                <Text
+                    font="editorial"
+                    size="editorialName"
+                    weight="black"
                     numberOfLines={1}
+                    ellipsizeMode="tail"
+                    adjustsFontSizeToFit
+                    minimumFontScale={editorial.nameMinScale}
+                    lineHeight="display"
                     style={styles.name}
                 >
                     {displayName}
                 </Text>
-                <ProfileBadge />
+                <View style={[styles.stamp, { borderColor: colors.danger }]}>
+                    <Text size="editorialKicker" weight="black" color="danger">
+                        {t('home.drawer.badge')}
+                    </Text>
+                </View>
+                <View
+                    style={[styles.contents, { borderTopColor: colors.text }]}
+                >
+                    {[
+                        [t('home.feed.recent'), recent],
+                        [t('home.editorial.liked'), liked],
+                    ].map(([label, count]) => (
+                        <View key={label} style={styles.contentsRow}>
+                            <Text size="editorialCaption">{label}</Text>
+                            <View
+                                style={[
+                                    styles.leader,
+                                    { borderBottomColor: colors.coverBorder },
+                                ]}
+                            />
+                            <Text
+                                size="editorialCaption"
+                                weight="bold"
+                                style={styles.count}
+                            >
+                                {t('media.songCount', { count: Number(count) })}
+                            </Text>
+                        </View>
+                    ))}
+                </View>
             </View>
-            <Text size="sm" color="textSecondary">
-                {t('home.mine.stats', {
-                    recent: t('media.songCount', { count: recent }),
-                    liked: t('media.songCount', { count: liked }),
-                })}
-            </Text>
-        </LinearGradient>
+        </View>
     );
 }
 
-// 头像随列表滚动，仅 Tab 吸顶。控制行单独分池，不为歌曲列表逐项构造包装对象。
+// 昵称随列表滚动，仅 Tab 吸顶；控制行单独分池。
 const stickyTabs = [0];
 function MineList<T extends LocalPlaylist | MusicItem>({
     tabBar,
@@ -102,11 +146,13 @@ function MineList<T extends LocalPlaylist | MusicItem>({
     items,
     rowKey,
     renderRow,
+    footer,
 }: {
     tabBar: ReactElement;
     actions: ReactElement;
     items: readonly T[];
     rowKey: (item: T) => string;
+    footer?: ReactElement;
     renderRow: (item: T, index: number) => ReactElement;
 }) {
     const rows = useMemo(
@@ -125,6 +171,7 @@ function MineList<T extends LocalPlaylist | MusicItem>({
         <FlashList
             data={rows}
             ListHeaderComponent={MineProfile}
+            ListFooterComponent={footer}
             stickyHeaderIndices={stickyTabs}
             getItemType={item => (typeof item === 'string' ? item : 'row')}
             keyExtractor={item =>
@@ -137,9 +184,9 @@ function MineList<T extends LocalPlaylist | MusicItem>({
     );
 }
 
-function Playlists({ tabBar, onPlay }: PanelProps) {
+function Playlists({ tabBar }: PanelProps) {
     const playlists = useLocalPlaylists();
-    // core 保证「我喜欢」固定居首，和本地音乐、导入入口一并放在自建歌单上方。
+    // core 保证「我喜欢」固定居首；本地入口仅留 Tab，导入仅在列表末尾。
     const custom = useMemo(() => playlists.slice(1), [playlists]);
     return (
         <MineList
@@ -149,11 +196,13 @@ function Playlists({ tabBar, onPlay }: PanelProps) {
                 <MinePlaylistHeader
                     favorite={playlists[0]}
                     empty={!custom.length}
-                    onPlay={onPlay}
                 />
             }
             rowKey={item => item.id}
-            renderRow={item => <MinePlaylistRow item={item} onPlay={onPlay} />}
+            renderRow={(item, index) => (
+                <MinePlaylistRow item={item} position={index + 2} />
+            )}
+            footer={<MineImportRow position={custom.length + 2} />}
         />
     );
 }
@@ -299,12 +348,18 @@ function MinePage({ onPlay }: MinePageProps) {
             <Tabs<MineTab>
                 value={tab}
                 onChange={setTab}
-                items={tabs.map(key => ({ key, label: t(`home.mine.${key}`) }))}
+                items={tabs.map((key, index) => ({
+                    key,
+                    label: `${String(index + 1).padStart(2, '0')} ${t(
+                        `home.mine.${key}`,
+                    )}`,
+                }))}
+                fontSize="sm"
             />
         </View>
     );
     return (
-        <View style={styles.page}>
+        <View style={[styles.page, { backgroundColor: colors.background }]}>
             <Panel onPlay={onPlay} tabBar={tabBar} />
         </View>
     );
@@ -318,26 +373,50 @@ const styles = StyleSheet.create({
         alignSelf: 'center',
     },
     content: { paddingBottom: space.xl },
-    profile: {
-        paddingHorizontal: space.xl,
-        paddingTop: layout.appBarHeight + space.sm,
-        paddingBottom: space.xl,
-        alignItems: 'flex-start',
-        gap: space.sm,
-    },
-    menu: {
-        position: 'absolute',
-        right: layout.screenGutter,
-        top: space.md,
-        borderRadius: radius.full,
-    },
-    nameRow: {
+    masthead: {
+        minHeight: layout.listRowMinHeight,
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.md,
-        marginTop: space.sm,
+        gap: space.sm,
+        marginHorizontal: editorial.gutter,
+        borderBottomWidth: editorial.heavyRule,
     },
-    name: { flexShrink: 1 },
+    brand: { letterSpacing: editorial.kickerTracking },
+    issue: {
+        flex: 1,
+        textAlign: 'right',
+        letterSpacing: editorial.issueTracking,
+    },
+    profile: {
+        paddingHorizontal: editorial.gutter,
+        paddingTop: space.md,
+        paddingBottom: space.sm,
+        gap: space.sm,
+    },
+    kicker: { letterSpacing: editorial.kickerTracking },
+    stamp: {
+        alignSelf: 'flex-end',
+        transform: [{ rotate: editorial.stampRotation }],
+        borderWidth: editorial.heavyRule,
+        borderRadius: editorial.stampRadius,
+        paddingVertical: space.xs,
+        paddingHorizontal: space.sm,
+        marginBottom: space.xs,
+    },
+    name: { minWidth: 0, letterSpacing: editorial.nameTracking },
+    contents: { borderTopWidth: editorial.heavyRule, paddingTop: space.xs },
+    contentsRow: {
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: space.sm,
+        paddingVertical: space.xs,
+    },
+    leader: {
+        flex: 1,
+        borderBottomWidth: editorial.rule,
+        borderStyle: 'dotted',
+    },
+    count: { fontVariant: ['tabular-nums'] },
     toolbar: {
         flexDirection: 'row',
         alignItems: 'center',

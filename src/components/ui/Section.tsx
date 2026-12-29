@@ -1,7 +1,13 @@
 import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { layout, space } from '@/design';
+import {
+    editorial,
+    layout,
+    space,
+    useColors,
+    useEditorialSecondary,
+} from '@/design';
 
 import { Text } from './Text';
 
@@ -73,6 +79,8 @@ export function Section({
     trailing,
     children,
 }: SectionProps) {
+    const secondary = useEditorialSecondary();
+    const colors = useColors();
     const headingStyle = headingStyles[heading];
     return (
         <View style={{ gap: headingStyle.gap }}>
@@ -80,20 +88,32 @@ export function Section({
                 style={[
                     styles.head,
                     {
-                        paddingHorizontal: headingStyle.gutter,
+                        paddingHorizontal:
+                            secondary && heading === 'title'
+                                ? editorial.gutter
+                                : headingStyle.gutter,
                         minHeight: headingStyle.minHeight,
                         marginBottom: headingStyle.gapAfterHeading,
                     },
                 ]}
             >
                 <Text
-                    size={headingStyle.size}
-                    weight={headingStyle.weight}
-                    color={headingStyle.color}
+                    size={secondary ? 'editorialKicker' : headingStyle.size}
+                    weight={secondary ? 'bold' : headingStyle.weight}
+                    color={secondary ? 'textSecondary' : headingStyle.color}
                     accessibilityRole="header"
+                    style={secondary ? styles.kicker : undefined}
                 >
                     {title}
                 </Text>
+                {secondary ? (
+                    <View
+                        style={[
+                            styles.rule,
+                            { backgroundColor: colors.border },
+                        ]}
+                    />
+                ) : null}
                 {trailing}
             </View>
             {children}
@@ -102,6 +122,8 @@ export function Section({
 }
 
 const styles = StyleSheet.create({
+    kicker: { letterSpacing: editorial.sectionTracking, flexShrink: 1 },
+    rule: { flex: 1, height: editorial.rule, marginLeft: space.md },
     head: {
         flexDirection: 'row',
         alignItems: 'center',

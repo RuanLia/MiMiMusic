@@ -134,7 +134,7 @@ function WebdavConnectionPanelView({ close }: OverlayProps<void, true>) {
             contentContainerStyle={styles.root}
             keyboardShouldPersistTaps="handled"
         >
-            <Text size="xl" weight="bold" lineHeight="tight">
+            <Text size="xl" font="editorial" weight="bold" lineHeight="tight">
                 {t('webdavConnectionPanel.title')}
             </Text>
             <Text size="sm" color="textSecondary" style={styles.note}>
@@ -266,7 +266,10 @@ function WebdavConnectionPanelView({ close }: OverlayProps<void, true>) {
 }
 
 /** WebDAV 连接面板：`await showWebdavConnectionPanel()` → 保存 true，取消 / 返回键 / backdrop 为 undefined */
-export const showWebdavConnectionPanel = definePanel(WebdavConnectionPanelView);
+export const showWebdavConnectionPanel = definePanel(
+    WebdavConnectionPanelView,
+    { variant: 'editorial' },
+);
 
 const styles = StyleSheet.create({
     root: {

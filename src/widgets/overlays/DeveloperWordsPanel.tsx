@@ -49,7 +49,8 @@ function DeveloperWordsPanelView({ close }: OverlayProps<void, void>) {
         <View style={landscape ? styles.fill : undefined}>
             <View style={styles.header}>
                 <Text
-                    size="lg"
+                    size="xl"
+                    font="editorial"
                     weight="bold"
                     numberOfLines={1}
                     accessibilityRole="header"
@@ -149,4 +150,6 @@ const styles = StyleSheet.create({
 });
 
 /** 「开发者的话」面板：作者区列表行的去处 */
-export const showDeveloperWordsPanel = definePanel(DeveloperWordsPanelView);
+export const showDeveloperWordsPanel = definePanel(DeveloperWordsPanelView, {
+    variant: 'editorial',
+});

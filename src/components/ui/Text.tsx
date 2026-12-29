@@ -7,6 +7,7 @@ import {
 
 import { useOnSubstrate } from '@/components/layout/SubstrateScope';
 import {
+    editorial,
     useColors,
     useTextShadow,
     fontSize,
@@ -29,6 +30,7 @@ type TextStyleOverride = Omit<
 >;
 
 interface TextProps extends Omit<RNTextProps, 'style' | 'allowFontScaling'> {
+    font?: 'editorial';
     /** 语义颜色 token（默认 text） */
     color?: keyof Colors;
     /** 字号 token（默认 md） */
@@ -43,6 +45,7 @@ interface TextProps extends Omit<RNTextProps, 'style' | 'allowFontScaling'> {
 
 /** 文本原子：只认语义 token；italic/下划线等经 style 透传。全局不跟随系统字号缩放 */
 export function Text({
+    font,
     color = 'text',
     size = 'md',
     weight = 'regular',
@@ -57,6 +60,7 @@ export function Text({
     const textShadow = useTextShadow();
     const tokenStyle = {
         ...(onSubstrate ? textShadow : undefined),
+        fontFamily: font === 'editorial' ? editorial.serif : undefined,
         color: colors[color],
         fontSize: fontSize[size],
         fontWeight: fontWeight[weight],

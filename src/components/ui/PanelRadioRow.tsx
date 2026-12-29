@@ -2,9 +2,16 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { usePressFade } from '@/components/hooks/usePressFade';
+import { Icon } from '@/components/ui/Icon';
 import { Radio } from '@/components/ui/Radio';
 import { Text } from '@/components/ui/Text';
-import { layout, space, useColors } from '@/design';
+import {
+    editorial,
+    layout,
+    space,
+    useColors,
+    useEditorialSecondary,
+} from '@/design';
 
 interface PanelRadioRowProps {
     selected: boolean;
@@ -30,13 +37,22 @@ export function PanelRadioRow({
     accessibilityLabel,
 }: PanelRadioRowProps) {
     const colors = useColors();
+    const secondary = useEditorialSecondary();
     const { overlayStyle, onPressIn, onPressOut } = usePressFade();
     return (
         <Pressable
             onPress={onPress}
             onPressIn={onPressIn}
             onPressOut={onPressOut}
-            style={styles.row}
+            style={[
+                styles.row,
+                secondary
+                    ? [
+                          styles.editorialRow,
+                          { borderBottomColor: colors.border },
+                      ]
+                    : null,
+            ]}
             accessibilityRole="radio"
             // radio 语义读 checked 而非 selected：Android 只有前者会设 isCheckable / isChecked
             accessibilityState={{ checked: selected }}
@@ -55,7 +71,12 @@ export function PanelRadioRow({
                     overlayStyle,
                 ]}
             />
-            <Text style={styles.label} numberOfLines={1}>
+            <Text
+                size={secondary ? 'editorialBody' : 'md'}
+                weight={secondary && selected ? 'bold' : 'regular'}
+                style={styles.label}
+                numberOfLines={1}
+            >
                 {label}
             </Text>
             {value !== undefined ? (
@@ -64,13 +85,25 @@ export function PanelRadioRow({
                 </Text>
             ) : null}
             <View style={styles.indicator}>
-                <Radio selected={selected} />
+                {secondary ? (
+                    selected ? (
+                        <Icon name="check" color="danger" />
+                    ) : null
+                ) : (
+                    <Radio selected={selected} />
+                )}
             </View>
         </Pressable>
     );
 }
 
 const styles = StyleSheet.create({
+    editorialRow: {
+        minHeight: editorial.sectionRowHeight,
+        marginHorizontal: editorial.gutter,
+        paddingHorizontal: 0,
+        borderBottomWidth: editorial.rule,
+    },
     row: {
         minHeight: layout.hitTarget,
         flexDirection: 'row',

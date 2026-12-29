@@ -801,6 +801,17 @@
         "toastUncaught": "出錯了，可在「關於 → 錯誤日誌」查看詳情"
     },
     "home": {
+        "editorial": {
+            "brand": "咪咪靜聽",
+            "library": "我的音樂庫",
+            "libraryIssue": "MY LIBRARY · No.02",
+            "discoverIssue": "DISCOVER · No.01",
+            "track": "TRACK {number} · {source}",
+            "artist": "歌手 ARTIST",
+            "source": "來源 SOURCE",
+            "byline": "{artist} · {source}",
+            "liked": "我喜歡"
+        },
         "discovery": {
             "search": "依音源搜尋歌曲、歌單、歌手",
             "playlists": "推薦歌單",
@@ -861,6 +872,12 @@
             "batchManage": "批量管理"
         },
         "drawer": {
+            "brand": "咪咪靜聽",
+            "contents": "目錄",
+            "index": "INDEX",
+            "configuration": "配置",
+            "preferences": "偏好",
+            "application": "應用",
             "badge": "永久SVIP",
             "theme": "主題",
             "language": "語言",
@@ -1092,6 +1109,7 @@
             "builtinLight": "淺色",
             "builtinDark": "深色",
             "create": "新增主題",
+            "badge": { "current": "使用中", "day": "日間", "night": "夜間", "both": "日夜" },
             "createTitle": "新增主題",
             "defaultName": "我的主題",
             "copyName": "{name} 副本",

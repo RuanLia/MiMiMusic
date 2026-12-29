@@ -7,12 +7,13 @@ import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
 import { showToast } from '@/components/overlay';
 import { Button } from '@/components/ui/Button';
+import { Icon } from '@/components/ui/Icon';
 import { ListItem } from '@/components/ui/ListItem';
 import { Section } from '@/components/ui/Section';
 import { Spinner } from '@/components/ui/Spinner';
 import { Text } from '@/components/ui/Text';
 import { useConfig } from '@/core/config';
-import { layout, space } from '@/design';
+import { EditorialScope, layout, space, useEditorialPalette } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT, type PlainKey } from '@/i18n';
@@ -61,6 +62,8 @@ const RESTORE_SOURCES: readonly {
  */
 export default function BackupRestoreScreen() {
     const t = useT();
+    const colors = useEditorialPalette();
+    const arrow = <Icon name="chevron-right" size="sm" color="textSecondary" />;
     const back = useBackAction();
     const exportTo = useExportBackup();
     const parseFrom = useParseBackupSource();
@@ -118,6 +121,7 @@ export default function BackupRestoreScreen() {
 
     const pickSource = () => {
         showActionSheetPanel({
+            variant: 'editorial',
             title: t('backupRestore.restore.source'),
             items: RESTORE_SOURCES.map(({ source, labelKey }) => ({
                 label: t(labelKey),
@@ -134,114 +138,130 @@ export default function BackupRestoreScreen() {
     const busyLabel = op === null ? undefined : t(BUSY_LABEL_KEYS[op]);
 
     return (
-        <Screen edges={['bottom']}>
-            <AppBar
-                title={t('backupRestore.title')}
-                leading={back}
-                contentWidth="reading"
-            />
-            {busyLabel ? (
-                <View style={styles.busyBanner}>
+        <EditorialScope darkAware secondary>
+            <Screen edges={['bottom']}>
+                <AppBar
+                    variant="editorial"
+                    edition="06"
+                    title={t('backupRestore.title')}
+                    leading={back}
+                    contentWidth="reading"
+                />
+                {busyLabel ? (
                     <View
-                        accessible
-                        accessibilityRole="progressbar"
-                        accessibilityLiveRegion="polite"
-                        accessibilityLabel={busyLabel}
-                        style={styles.busyText}
+                        style={[
+                            styles.busyBanner,
+                            { backgroundColor: colors.text },
+                        ]}
                     >
-                        <Spinner size="sm" color="textSecondary" />
-                        <Text size="sm" color="textSecondary">
-                            {busyLabel}
-                        </Text>
-                    </View>
-                    {/*
-                     * 网络往返可能要几十分钟（预算按备份大小折算），没有出口的话
-                     * 「等着」和「卡死了」在用户那儿是同一回事；恢复不给取消——它在往本机写
-                     */}
-                    {cancellable ? (
-                        <Button
-                            variant="ghost"
-                            tone="neutral"
-                            size="sm"
-                            onPress={cancelBackupOp}
+                        <View
+                            accessible
+                            accessibilityRole="progressbar"
+                            accessibilityLiveRegion="polite"
+                            accessibilityLabel={busyLabel}
+                            style={styles.busyText}
                         >
-                            {t('common.cancel')}
-                        </Button>
-                    ) : null}
-                </View>
-            ) : null}
-            <PaperPane width="reading">
-                <ScrollView
-                    contentContainerStyle={
-                        column ? [styles.content, column] : styles.content
-                    }
-                >
-                    <Section title={t('backupRestore.export.title')}>
-                        <ListItem
-                            title={
-                                <Text>{t('backupRestore.export.backup')}</Text>
-                            }
-                            subtitle={
-                                <Text size="sm" color="textSecondary">
-                                    {t('backupRestore.export.destinations')}
-                                </Text>
-                            }
-                            onPress={() => {
-                                startExport().catch(() => {});
-                            }}
-                            busy={op === 'exporting'}
-                            accessibilityLabel={t(
-                                'backupRestore.export.backup',
-                            )}
-                            accessibilityHint={t(
-                                'backupRestore.a11y.exportHint',
-                            )}
-                        />
-                    </Section>
-                    <Section title={t('backupRestore.restore.title')}>
-                        <ListItem
-                            title={
-                                <Text>{t('backupRestore.restore.backup')}</Text>
-                            }
-                            subtitle={
-                                <Text size="sm" color="textSecondary">
-                                    {t('backupRestore.restore.sources')}
-                                </Text>
-                            }
-                            onPress={pickSource}
-                            busy={op === 'reading' || op === 'restoring'}
-                            accessibilityLabel={t(
-                                'backupRestore.restore.backup',
-                            )}
-                            accessibilityHint={t(
-                                'backupRestore.a11y.restoreHint',
-                            )}
-                        />
-                    </Section>
-                    <Section title={t('backupRestore.webdav.title')}>
-                        <ListItem
-                            title={
-                                <Text>
-                                    {t('backupRestore.webdav.connection')}
-                                </Text>
-                            }
-                            subtitle={
-                                <Text size="sm" color="textSecondary">
-                                    {webdavHost ??
-                                        t('backupRestore.webdav.notConfigured')}
-                                </Text>
-                            }
-                            onPress={() => {
-                                showWebdavConnectionPanel().catch(() => {});
-                            }}
-                            accessibilityLabel={t(
-                                'backupRestore.webdav.connection',
-                            )}
-                        />
-                    </Section>
-                </ScrollView>
-            </PaperPane>
-        </Screen>
+                            <Spinner size="sm" color="background" />
+                            <Text size="editorialCaption" color="background">
+                                {busyLabel}
+                            </Text>
+                        </View>
+                        {/*
+                         * 网络往返可能要几十分钟（预算按备份大小折算），没有出口的话
+                         * 「等着」和「卡死了」在用户那儿是同一回事；恢复不给取消——它在往本机写
+                         */}
+                        {cancellable ? (
+                            <Button variant="soft" onPress={cancelBackupOp}>
+                                {t('common.cancel')}
+                            </Button>
+                        ) : null}
+                    </View>
+                ) : null}
+                <PaperPane width="reading">
+                    <ScrollView
+                        contentContainerStyle={
+                            column ? [styles.content, column] : styles.content
+                        }
+                    >
+                        <Section title={t('backupRestore.export.title')}>
+                            <ListItem
+                                trailing={arrow}
+                                trailingInline
+                                title={
+                                    <Text size="editorialBody" weight="medium">
+                                        {t('backupRestore.export.backup')}
+                                    </Text>
+                                }
+                                subtitle={
+                                    <Text size="xs" color="textSecondary">
+                                        {t('backupRestore.export.destinations')}
+                                    </Text>
+                                }
+                                onPress={() => {
+                                    startExport().catch(() => {});
+                                }}
+                                busy={op === 'exporting'}
+                                accessibilityLabel={t(
+                                    'backupRestore.export.backup',
+                                )}
+                                accessibilityHint={t(
+                                    'backupRestore.a11y.exportHint',
+                                )}
+                            />
+                        </Section>
+                        <Section title={t('backupRestore.restore.title')}>
+                            <ListItem
+                                trailing={arrow}
+                                trailingInline
+                                title={
+                                    <Text size="editorialBody" weight="medium">
+                                        {t('backupRestore.restore.backup')}
+                                    </Text>
+                                }
+                                subtitle={
+                                    <Text size="xs" color="textSecondary">
+                                        {t('backupRestore.restore.sources')}
+                                    </Text>
+                                }
+                                onPress={pickSource}
+                                busy={op === 'reading' || op === 'restoring'}
+                                accessibilityLabel={t(
+                                    'backupRestore.restore.backup',
+                                )}
+                                accessibilityHint={t(
+                                    'backupRestore.a11y.restoreHint',
+                                )}
+                            />
+                        </Section>
+                        <Section title={t('backupRestore.webdav.title')}>
+                            <ListItem
+                                trailing={arrow}
+                                trailingInline
+                                title={
+                                    <Text size="editorialBody" weight="medium">
+                                        {t('backupRestore.webdav.connection')}
+                                    </Text>
+                                }
+                                subtitle={
+                                    <Text size="xs" color="textSecondary">
+                                        {webdavHost ??
+                                            t(
+                                                'backupRestore.webdav.notConfigured',
+                                            )}
+                                    </Text>
+                                }
+                                onPress={() => {
+                                    showWebdavConnectionPanel().catch(() => {});
+                                }}
+                                accessibilityLabel={t(
+                                    'backupRestore.webdav.connection',
+                                )}
+                            />
+                        </Section>
+                    </ScrollView>
+                </PaperPane>
+            </Screen>
+        </EditorialScope>
     );
 }
 

@@ -3,14 +3,33 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
-import { radius, useColors } from '@/design';
+import { editorial, radius, useColors } from '@/design';
 import { colord } from '@/utils/color';
 
-// 设计稿封面比例 1:0.94；缺图时只显示主题占位，不伪造唱片或曲目信息。
-function RecordSleeve({ artwork, size }: { artwork?: string; size: number }) {
+// B2 配图为 4:3；保留空播放页原封面比例。缺图只用占位，不伪造歌曲信息。
+function RecordSleeve({
+    artwork,
+    size,
+    paper = false,
+}: {
+    artwork?: string;
+    size: number;
+    paper?: boolean;
+}) {
     const colors = useColors();
     return (
-        <View style={[styles.cover, { width: size }]} pointerEvents="none">
+        <View
+            style={[
+                styles.cover,
+                { width: size },
+                paper && {
+                    aspectRatio: editorial.coverAspect,
+                    borderRadius: editorial.coverRadius,
+                    backgroundColor: colors.surface,
+                },
+            ]}
+            pointerEvents="none"
+        >
             <LinearGradient
                 style={styles.center}
                 colors={[

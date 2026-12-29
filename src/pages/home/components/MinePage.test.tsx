@@ -5,6 +5,7 @@ import { ContentUnavailable } from '@/components/ui/ContentUnavailable';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListItem } from '@/components/ui/ListItem';
 import { Tabs } from '@/components/ui/Tabs';
+import { Text } from '@/components/ui/Text';
 import { MusicRow } from '@/widgets/MusicRow';
 
 import { MinePage } from './MinePage';
@@ -32,10 +33,12 @@ jest.mock('@shopify/flash-list', () => ({
     FlashList: ({
         data,
         ListHeaderComponent: Header,
+        ListFooterComponent: Footer,
         renderItem,
     }: {
         data: unknown[];
         ListHeaderComponent: ComponentType;
+        ListFooterComponent?: ComponentType | ReactElement;
         renderItem: (args: { item: unknown; index: number }) => ReactElement;
     }) => {
         const { Children } = jest.requireActual('react');
@@ -45,16 +48,24 @@ jest.mock('@shopify/flash-list', () => ({
                 {Children.toArray(
                     data.map((item, index) => renderItem({ item, index })),
                 )}
+                {Footer ? (
+                    typeof Footer === 'function' ? (
+                        <Footer />
+                    ) : (
+                        Footer
+                    )
+                ) : null}
             </>
         );
     },
 }));
 jest.mock('expo-linear-gradient', () => ({ LinearGradient: 'Gradient' }));
 jest.mock('@/design', () => ({
-    layout: {},
-    space: {},
+    layout: { screenGutter: 0, hitTarget: 44, listRowMinHeight: 48 },
+    space: { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, '2xl': 32, '3xl': 48 },
     radius: {},
-    mixSrgb: jest.fn(),
+    editorial: { gutter: 22, rule: 1 },
+    EditorialScope: ({ children }: { children: ReactElement }) => children,
     useColors: () => ({}),
 }));
 jest.mock('@/components/overlay', () => ({ showToast: jest.fn() }));
@@ -114,29 +125,21 @@ function select(tab: string) {
 it('歌单区展示实时统计，点击歌单播放整列，详情与空歌单不启动播放', async () => {
     expect(root.root.findByType(Tabs).props.value).toBe('playlists');
     expect(
-        root.root.findByProps({ children: '最近播放 3 首 · 我喜欢 2 首' }),
-    ).toBeDefined();
-    const [liked, local, external, empty] = root.root.findAllByType(ListItem);
-    if (!liked || !local || !external || !empty)
-        throw new Error('缺少歌单入口');
-    liked.props.trailing.props.onPress();
+        root.root
+            .findAllByType(Text)
+            .some(node => String(node.props.children).includes('最近播放')),
+    ).toBe(true);
+    const [liked, empty, external] = root.root.findAllByType(ListItem);
+    if (!liked || !empty || !external) throw new Error('缺少歌单入口');
+    liked.props.onPress();
     expect(mockNavigate).toHaveBeenCalledWith('PlaylistDetail', { id: 'fav' });
     empty.props.onPress();
     expect(mockNavigate).toHaveBeenCalledWith('PlaylistDetail', {
         id: 'empty',
     });
-    expect(mockPlay).not.toHaveBeenCalled();
-    mockLoad.mockResolvedValueOnce({ musicList: mockTracks.slice(0, 2) });
-    await liked.props.onPress();
-    expect(mockLoad).toHaveBeenCalledWith('fav');
-    expect(mockPlay).toHaveBeenCalledWith(
-        '我喜欢的音乐',
-        mockTracks.slice(0, 2),
-    );
-    local.props.onPress();
-    expect(mockPlay).toHaveBeenCalledWith('本地音乐', mockTracks.slice(1));
     external.props.onPress();
     expect(mockImport).toHaveBeenCalledWith('playlist');
+    expect(mockPlay).not.toHaveBeenCalled();
     root.root.findByProps({ accessibilityLabel: '歌单管理' }).props.onPress();
     expect(mockNavigate).toHaveBeenCalledWith('Library');
     root.root.findByType(IconButton).props.onPress();

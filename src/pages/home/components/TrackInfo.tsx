@@ -4,29 +4,15 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { showToast } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { useAudioEffectAvailable } from '@/core/audioEffect';
 import { localMusic, useLocalCollections } from '@/core/localMusic';
-import {
-    player,
-    RepeatMode,
-    usePreferredQuality,
-    useRepeatMode,
-} from '@/core/player';
+import { player, RepeatMode, useRepeatMode } from '@/core/player';
 import { playlist, useIsFavorite } from '@/core/playlist';
 import { usePlugin } from '@/core/plugin';
-import {
-    borderWidth,
-    layout,
-    opacity,
-    radius,
-    space,
-    useColors,
-} from '@/design';
+import { editorial, layout, opacity, space } from '@/design';
 import { useT } from '@/i18n';
 import { stash } from '@/infra/stash';
 import { isLocalPlatform, isSameMediaRef } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
-import { useOpenAudioEffect } from '@/widgets/hooks/useOpenAudioEffect';
 import { showMusicItemOptionsPanel } from '@/widgets/overlays/MusicItemOptionsPanel';
 import { showPlayQueuePanel } from '@/widgets/overlays/PlayQueuePanel';
 
@@ -241,128 +227,61 @@ function Actions({ item, compact }: { item: MusicItem; compact: boolean }) {
 function TrackInfo({
     item,
     compact,
-    queueName,
-    showHint,
+    source,
 }: {
     item: MusicItem;
     compact: boolean;
-    queueName?: string;
-    showHint: boolean;
+    source?: string;
 }) {
-    const colors = useColors();
     const t = useT();
-    const local = isLocalPlatform(item.platform);
-    const quality = usePreferredQuality();
-    const effects = useAudioEffectAvailable();
-    const openEffects = useOpenAudioEffect();
-    const tag = [styles.tag, { backgroundColor: colors.coverBorder }];
     return (
-        <View style={compact ? styles.short : styles.info}>
-            <View style={styles.row}>
-                <Text
-                    color="coverTextSecondary"
-                    size="xs"
-                    numberOfLines={1}
-                    style={styles.queue}
-                >
-                    {queueName
-                        ? t('home.feed.queueName', { name: queueName })
-                        : t('musicDetail.a11y.queue')}
-                </Text>
-                {showHint ? (
-                    <View style={styles.row} pointerEvents="none">
-                        <Icon
-                            name="chevron-up"
-                            size="sm"
-                            color="coverTextSecondary"
-                        />
-                        <Text size="xs" color="coverTextSecondary">
-                            {t('home.feed.swipe')}
-                        </Text>
-                    </View>
-                ) : null}
-            </View>
-            <View style={styles.row}>
-                <Text
-                    size={compact ? 'xl' : '2xl'}
-                    lineHeight="tight"
-                    weight="bold"
-                    color="coverText"
-                    style={styles.shrink}
-                    numberOfLines={1}
-                >
-                    {firstNonBlank(item.title) ?? t('media.unknownTitle')}
-                </Text>
-                {!local ? (
-                    <Text size="xs" color="coverText" style={tag}>
-                        {t(`media.quality.${quality}`)}
-                    </Text>
-                ) : null}
-                {effects ? (
-                    <Pressable
-                        accessibilityRole="button"
-                        hitSlop={space.sm}
-                        style={tag}
-                        onPress={openEffects}
+        <View style={source && !compact ? styles.playerInfo : styles.info}>
+            <View style={styles.columns}>
+                <View style={styles.credits}>
+                    <Text
+                        size="editorialKicker"
+                        color="textSecondary"
+                        style={source ? styles.label : undefined}
                     >
-                        <Text size="xs" color="coverText">
-                            {t('musicDetail.tools.audioEffect')}
-                        </Text>
-                    </Pressable>
-                ) : null}
-            </View>
-            <View style={styles.row}>
-                <View style={styles.shrink}>
-                    {local ? (
+                        {t('home.editorial.artist')}
+                    </Text>
+                    {isLocalPlatform(item.platform) ? (
                         <LocalCredits item={item} />
                     ) : (
                         <PluginCredits item={item} />
                     )}
                 </View>
-                <View
-                    style={[styles.source, { borderColor: colors.coverBorder }]}
-                >
-                    <View
-                        style={[
-                            styles.dot,
-                            { backgroundColor: colors.coverAccent },
-                        ]}
-                    />
-                    <Text
-                        size="xs"
-                        color="coverTextSecondary"
-                        numberOfLines={1}
-                        style={styles.shrink}
-                    >
-                        {local ? t('home.feed.local') : item.platform}
-                    </Text>
-                </View>
+                {source ? (
+                    <View style={styles.credits}>
+                        <Text
+                            size="editorialKicker"
+                            color="textSecondary"
+                            style={styles.label}
+                        >
+                            {t('home.editorial.source')}
+                        </Text>
+                        <Text
+                            weight="medium"
+                            color="coverText"
+                            numberOfLines={1}
+                        >
+                            {source}
+                        </Text>
+                    </View>
+                ) : null}
             </View>
             <Actions item={item} compact={compact} />
         </View>
     );
 }
 const styles = StyleSheet.create({
-    info: { gap: space.sm },
-    short: { gap: space.xs },
-    queue: { flex: 1 },
+    info: { gap: space.md },
+    playerInfo: { gap: editorial.actionGap },
+    columns: { flexDirection: 'row', gap: editorial.metaColumnGap },
+    label: { letterSpacing: editorial.kickerTracking },
+    credits: { flex: 1, minWidth: 0, gap: space.xs },
     row: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-    tag: {
-        paddingHorizontal: space.sm,
-        paddingVertical: space.xs,
-        borderRadius: radius.sm,
-    },
     shrink: { flexShrink: 1 },
-    source: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.xs,
-        paddingHorizontal: space.sm,
-        borderWidth: borderWidth.hairline,
-        borderRadius: radius.full,
-        maxWidth: '38%',
-    },
-    dot: { width: space.xs, height: space.xs, borderRadius: radius.full },
     actions: {
         flexDirection: 'row',
         justifyContent: 'space-between',

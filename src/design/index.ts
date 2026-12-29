@@ -1,3 +1,9 @@
+export {
+    EditorialScope,
+    useEditorialSecondary,
+    useEditorialPalette,
+} from './EditorialScope';
+export { editorial, editorialNavigation } from './tokens/editorial';
 export { useColors } from './useColors';
 export { useBackgroundLayer } from './useBackgroundLayer';
 export { useHasBackgroundLayer } from './useHasBackgroundLayer';

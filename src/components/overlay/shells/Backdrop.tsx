@@ -23,7 +23,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useColors, zIndex } from '@/design';
+import { useColors, useEditorialPalette, zIndex } from '@/design';
 
 import { useOverlayTransition } from './useOverlayTransition';
 
@@ -36,14 +36,17 @@ export function Backdrop({
     visible,
     onDismiss,
     effect,
+    editorialPanel,
     blurTarget,
 }: {
     visible: boolean;
     onDismiss?: () => void;
     effect?: 'blur';
+    editorialPanel?: boolean;
     blurTarget: RefObject<ViewInstance | null>;
 }) {
     const colors = useColors();
+    const palette = useEditorialPalette();
     // 遮挡（拦触摸）比可见多撑一段：淡出没播完前继续挡，别让退场期的触摸穿到底层页面
     const [shielding, setShielding] = useState(visible);
     useEffect(() => {
@@ -116,6 +119,8 @@ export function Backdrop({
                                 backgroundColor:
                                     effect === 'blur'
                                         ? colors.coverScrim
+                                        : editorialPanel
+                                        ? palette.mask
                                         : colors.mask,
                             },
                         ]}

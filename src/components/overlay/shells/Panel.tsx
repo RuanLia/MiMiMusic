@@ -23,6 +23,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import {
+    EditorialScope,
+    editorial,
     duration,
     easing,
     elevation,
@@ -47,20 +49,40 @@ const ENTER_REVEAL_PROGRESS = 0.8;
 /** 竖屏底部 sheet 的高度上限占窗口比 */
 const SHEET_MAX_RATIO = 0.8;
 
-export const Panel = memo(function PanelShell({
+export const Panel = memo(function PanelShell(props: {
+    instance: OverlayInstance;
+    visible: boolean;
+    active: boolean;
+    raised: boolean;
+    covered: boolean;
+    editorialPanel: boolean;
+}) {
+    return props.editorialPanel ? (
+        <EditorialScope darkAware secondary>
+            <PanelBody {...props} />
+        </EditorialScope>
+    ) : (
+        <PanelBody {...props} />
+    );
+});
+
+function PanelBody({
     instance,
     visible,
     active,
     raised,
     covered,
+    editorialPanel = false,
 }: {
     instance: OverlayInstance;
     visible: boolean;
     active: boolean;
     raised: boolean;
     covered: boolean;
+    editorialPanel?: boolean;
 }) {
     const colors = useColors();
+    const maxRatio = editorialPanel ? editorial.panelMaxRatio : SHEET_MAX_RATIO;
     const insets = useSafeAreaInsets();
     const { width: windowWidth, height: windowHeight } = useWindowDimensions();
     const orientation = useOrientation();
@@ -84,11 +106,9 @@ export const Panel = memo(function PanelShell({
         ? undefined
         : Math.max(
               0,
-              Math.min(
-                  windowHeight * SHEET_MAX_RATIO,
-                  windowHeight - insets.top,
-              ) -
+              Math.min(windowHeight * maxRatio, windowHeight - insets.top) -
                   space.lg -
+                  (editorialPanel ? editorial.panelGrabHeight + space.md : 0) -
                   insets.bottom -
                   space.xl,
           );
@@ -102,7 +122,11 @@ export const Panel = memo(function PanelShell({
     // 量到 sheet 尺寸后才起进场：避免先用窗口 fallback 起步、量到真值再中途跳滑动距离
     const [measured, setMeasured] = useState(false);
     const present = measured && !instance.exiting;
-    const transition = useOverlayTransition({ present, onExited });
+    const transition = useOverlayTransition({
+        present,
+        onExited,
+        durationMs: editorialPanel ? editorial.panelDuration : duration.base,
+    });
     // 进场进度越过阈值即揭示重内容（对齐旧版）：react 每帧被调，用 !previous 只在首次越阈时发一次
     // reduced-motion 下 progress 直接跳 1、首帧 previous=null 也会触发
     useAnimatedReaction(
@@ -198,14 +222,21 @@ export const Panel = memo(function PanelShell({
             // 长 sheet 收缩到「顶部安全区↔键盘上沿」，防标题被顶出屏幕
             maxHeight: landscape
                 ? undefined
-                : Math.min(windowHeight * SHEET_MAX_RATIO, availableHeight),
+                : Math.min(windowHeight * maxRatio, availableHeight),
             transform: [
                 landscape
                     ? { translateX: (1 - enter) * offscreen }
                     : { translateY: (1 - enter) * offscreen },
             ],
         };
-    }, [insets.top, landscape, windowHeight, windowWidth, avoidsKeyboard]);
+    }, [
+        insets.top,
+        landscape,
+        windowHeight,
+        windowWidth,
+        avoidsKeyboard,
+        maxRatio,
+    ]);
     // 动态样式（主题色/安全区）抽成变量：必要的运行时值，非 inline 字面量
     // 水平内距交给内容（滚动条贴边），壳只补自己**真的挨着**的那条屏幕边的安全区；
     // 底部保留安全区 + space.xl 呼吸区
@@ -271,12 +302,23 @@ export const Panel = memo(function PanelShell({
                             : narrowSheet
                             ? styles.sheetBottomNarrow
                             : styles.sheetBottom,
+                        editorialPanel && !landscape
+                            ? styles.editorialSheet
+                            : null,
                         elevation.lg,
                         sheetDynamic,
                         sheetStyle,
                     ]}
                 >
                     <OverlayStatusProvider value={status}>
+                        {editorialPanel && !landscape ? (
+                            <View
+                                style={[
+                                    styles.grab,
+                                    { backgroundColor: colors.border },
+                                ]}
+                            />
+                        ) : null}
                         <Component
                             payload={instance.payload}
                             close={instance.close}
@@ -286,9 +328,20 @@ export const Panel = memo(function PanelShell({
             </Animated.View>
         </View>
     );
-});
+}
 
 const styles = StyleSheet.create({
+    editorialSheet: {
+        borderTopLeftRadius: editorial.sheetRadius,
+        borderTopRightRadius: editorial.sheetRadius,
+    },
+    grab: {
+        width: editorial.panelGrabWidth,
+        height: editorial.panelGrabHeight,
+        borderRadius: radius.full,
+        alignSelf: 'center',
+        marginBottom: space.md,
+    },
     root: {
         position: 'absolute',
         top: 0,

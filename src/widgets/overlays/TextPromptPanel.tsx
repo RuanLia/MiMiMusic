@@ -30,6 +30,7 @@ export type TextPromptSubmitOutcome<R> =
     | { ok: false };
 
 export interface TextPromptOptions<R> {
+    variant?: 'default' | 'editorial';
     title: string;
     message?: string;
     /** 输入格式提示（如插件 importXxx 的 hints）；多条限高滚动 */
@@ -96,7 +97,12 @@ function TextPromptPanelView({
 
     return (
         <View style={styles.root}>
-            <Text size="xl" weight="bold" lineHeight="tight">
+            <Text
+                size="xl"
+                font={payload.variant === 'editorial' ? 'editorial' : undefined}
+                weight="bold"
+                lineHeight="tight"
+            >
                 {payload.title}
             </Text>
             {payload.message ? (

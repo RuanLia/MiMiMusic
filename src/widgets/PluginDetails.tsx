@@ -244,6 +244,7 @@ export function PluginDetails({
         <View style={styles.root}>
             <Text
                 size="xl"
+                font="editorial"
                 weight="bold"
                 lineHeight="tight"
                 style={styles.title}

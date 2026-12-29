@@ -6,14 +6,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useCurrentLyricLine, useLyric, useLyricOffset } from '@/core/lyric';
 import { player, useDuration } from '@/core/player';
-import {
-    borderWidth,
-    layout,
-    opacity,
-    radius,
-    space,
-    useColors,
-} from '@/design';
+import { editorial, layout, opacity, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
 import { isLyricText } from '../lib/previewLines';
@@ -22,7 +15,13 @@ import type { LyricLine } from '@/types';
 
 const RESUME_FOLLOW_MS = 3600;
 
-function FullLyrics({ onClose }: { onClose: () => void }) {
+function FullLyrics({
+    title,
+    onClose,
+}: {
+    title: string;
+    onClose: () => void;
+}) {
     const colors = useColors();
     const t = useT();
     const { lines, timed } = useLyric();
@@ -64,125 +63,164 @@ function FullLyrics({ onClose }: { onClose: () => void }) {
         />
     );
     return (
-        <View
-            style={styles.viewport}
-            onLayout={e => setHeight(e.nativeEvent.layout.height)}
-        >
-            <FlashList
-                ref={list}
-                data={rows}
-                extraData={active}
-                onLoad={() => setReady(true)}
-                showsVerticalScrollIndicator={false}
-                maintainVisibleContentPosition={{ disabled: true }}
-                ListHeaderComponent={blank}
-                ListFooterComponent={blank}
-                onScrollBeginDrag={stopFollowing}
-                onScrollEndDrag={resumeLater}
-                onMomentumScrollEnd={resumeLater}
-                renderItem={({ item, index: row }) => {
-                    const selected = row === active;
-                    const near = active >= 0 && Math.abs(row - active) === 1;
-                    const position = item.time + effective;
-                    const seek =
-                        timed &&
-                        !selected &&
-                        duration > 0 &&
-                        Number.isFinite(position);
-                    return (
-                        <Pressable
-                            style={styles.line}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected }}
-                            accessibilityHint={t(
-                                seek
-                                    ? 'musicDetail.a11y.seekToLine'
-                                    : 'home.a11y.closeLyrics',
-                            )}
-                            onPress={() => {
-                                if (!seek) return onClose();
-                                clearTimeout(timer.current);
-                                setManual(false);
-                                player
-                                    .seekTo(
-                                        Math.min(
-                                            duration,
-                                            Math.max(0, position),
-                                        ),
-                                    )
-                                    .catch(() => {});
-                            }}
-                        >
-                            <Text
-                                weight={selected ? 'bold' : 'medium'}
-                                size={selected ? '2xl' : near ? 'lg' : 'md'}
-                                color={
-                                    selected || !timed
-                                        ? 'coverText'
-                                        : 'coverTextSecondary'
-                                }
-                                style={
-                                    timed && !selected && !near
-                                        ? styles.distant
-                                        : undefined
-                                }
-                                lineHeight="relaxed"
-                            >
-                                {item.text}
-                            </Text>
-                            {item.translation ? (
-                                <Text
-                                    size="sm"
-                                    lineHeight="normal"
-                                    color="coverTextSecondary"
-                                >
-                                    {item.translation}
-                                </Text>
-                            ) : null}
-                        </Pressable>
-                    );
-                }}
-            />
-            <Pressable
+        <View style={[styles.sheet, { backgroundColor: colors.background }]}>
+            <View
                 style={[
-                    styles.close,
-                    {
-                        backgroundColor: colors.coverVeil,
-                        borderColor: colors.coverBorder,
-                    },
+                    styles.heading,
+                    { borderBottomColor: colors.coverBorder },
                 ]}
-                accessibilityRole="button"
-                accessibilityLabel={t('home.a11y.closeLyrics')}
-                onPress={onClose}
             >
-                <Text size="sm" color="coverText" weight="bold">
-                    {t('home.feed.collapseLyrics')}
+                <Text
+                    font="editorial"
+                    weight="bold"
+                    size="lg"
+                    numberOfLines={1}
+                    style={styles.title}
+                >
+                    {title}
                 </Text>
-                <Icon name="chevron-down" size="sm" color="coverText" />
-            </Pressable>
+                <Pressable
+                    style={({ pressed }) => [
+                        styles.close,
+                        pressed && styles.pressed,
+                    ]}
+                    accessibilityRole="button"
+                    accessibilityLabel={t('home.a11y.closeLyrics')}
+                    onPress={onClose}
+                >
+                    <Text size="sm" weight="bold">
+                        {t('home.feed.collapseLyrics')}
+                    </Text>
+                    <Icon name="chevron-down" size="sm" color="text" />
+                </Pressable>
+            </View>
+            <View
+                style={[
+                    styles.viewport,
+                    { borderBottomColor: colors.coverBorder },
+                ]}
+                onLayout={e => setHeight(e.nativeEvent.layout.height)}
+            >
+                <FlashList
+                    ref={list}
+                    data={rows}
+                    extraData={active}
+                    onLoad={() => setReady(true)}
+                    showsVerticalScrollIndicator={false}
+                    maintainVisibleContentPosition={{ disabled: true }}
+                    ListHeaderComponent={blank}
+                    ListFooterComponent={blank}
+                    onScrollBeginDrag={stopFollowing}
+                    onScrollEndDrag={resumeLater}
+                    onMomentumScrollEnd={resumeLater}
+                    renderItem={({ item, index: row }) => {
+                        const selected = row === active;
+                        const near =
+                            active >= 0 && Math.abs(row - active) === 1;
+                        const position = item.time + effective;
+                        const seek =
+                            timed &&
+                            !selected &&
+                            duration > 0 &&
+                            Number.isFinite(position);
+                        return (
+                            <Pressable
+                                style={[
+                                    styles.line,
+                                    {
+                                        borderLeftColor: selected
+                                            ? colors.danger
+                                            : colors.background,
+                                    },
+                                ]}
+                                accessibilityRole="button"
+                                accessibilityState={{ selected }}
+                                accessibilityHint={t(
+                                    seek
+                                        ? 'musicDetail.a11y.seekToLine'
+                                        : 'home.a11y.closeLyrics',
+                                )}
+                                onPress={() => {
+                                    if (!seek) return onClose();
+                                    clearTimeout(timer.current);
+                                    setManual(false);
+                                    player
+                                        .seekTo(
+                                            Math.min(
+                                                duration,
+                                                Math.max(0, position),
+                                            ),
+                                        )
+                                        .catch(() => {});
+                                }}
+                            >
+                                <Text
+                                    font="editorial"
+                                    weight={selected ? 'black' : 'medium'}
+                                    size={
+                                        selected
+                                            ? '2xl'
+                                            : near || !timed
+                                            ? 'lg'
+                                            : 'editorialBody'
+                                    }
+                                    color={
+                                        selected || !timed
+                                            ? 'text'
+                                            : 'textSecondary'
+                                    }
+                                    lineHeight="normal"
+                                >
+                                    {item.text}
+                                </Text>
+                                {item.translation ? (
+                                    <Text
+                                        size="sm"
+                                        lineHeight="normal"
+                                        color="textSecondary"
+                                    >
+                                        {item.translation}
+                                    </Text>
+                                ) : null}
+                            </Pressable>
+                        );
+                    }}
+                />
+            </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
-    viewport: { flex: 1, overflow: 'hidden' },
+    sheet: { flex: 1, paddingHorizontal: editorial.gutter },
+    heading: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.md,
+        borderBottomWidth: editorial.rule,
+    },
+    title: { flex: 1 },
+    viewport: {
+        flex: 1,
+        overflow: 'hidden',
+        borderBottomWidth: editorial.rule,
+    },
     line: {
+        borderLeftWidth: editorial.indicator,
+        paddingLeft: space.md,
+        gap: space.xs,
         paddingVertical: space.sm,
         minHeight: layout.hitTarget,
         justifyContent: 'center',
     },
-    distant: { opacity: opacity.pressed },
+    pressed: { opacity: opacity.pressed },
     close: {
-        position: 'absolute',
-        top: space.xs,
-        right: 0,
         flexDirection: 'row',
         gap: space.xs,
         alignItems: 'center',
-        borderRadius: radius.full,
-        paddingHorizontal: space.md,
+        minWidth: layout.hitTarget,
+        justifyContent: 'flex-end',
         minHeight: layout.hitTarget,
-        borderWidth: borderWidth.hairline,
     },
 });
 

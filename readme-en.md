@@ -6,12 +6,13 @@
 
 A personal music player for Android phones.
 
-[简体中文](./readme.md) · [Changelog](./changelog.md)
+[简体中文](./readme.md) · [Changelog](./changelog.md) · [Source v1.0.3](https://github.com/RuanLia/MiMiMusic/tree/v1.0.3)
 
 </div>
 
 ## What changed
 
+- The B2 editorial design brings paper tones and deep teal typography to Discover, Music, Mine, full-screen lyrics, the sidebar and settings.
 - The home screen has Discover, Music and Mine tabs, and opens on Music.
 - Swipe vertically on Music to change tracks, tap the cover to play or pause, and double-tap it to favorite the track.
 - Open full-screen lyrics and tap a line to seek.
@@ -20,19 +21,19 @@ A personal music player for Android phones.
 
 ## Device screenshots
 
-Captured during Android device checks with local demo tracks.
+Captured on a Xiaomi Android phone during B2 testing. Profile details are obscured and lyrics are replaced with original sample text.
 
-| Now playing | Full-screen lyrics |
+| Music | Full-screen lyrics |
 |---|---|
-| <img src="./.imgs/mimi-shots/player.png" width="300" alt="Music screen and playback controls"> | <img src="./.imgs/mimi-shots/lyrics.png" width="300" alt="Full-screen lyrics and seeking"> |
+| <img src="./.imgs/mimi-shots/player.png" width="300" alt="B2 player with a large title, print-style cover, and playback controls"> | <img src="./.imgs/mimi-shots/lyrics.png" width="300" alt="Full-screen lyrics on paper with a vermilion marker for the current line"> |
 
-| Mine | Default sidebar |
+| Discover · Recommended playlists | Discover · Charts |
 |---|---|
-| <img src="./.imgs/mimi-shots/mine.png" width="300" alt="Playlists, downloads, history and local music"> | <img src="./.imgs/mimi-shots/drawer.png" width="300" alt="MiMi Music default sidebar"> |
+| <img src="./.imgs/mimi-shots/discover.png" width="300" alt="Discover masthead, search, and two-column playlists"> | <img src="./.imgs/mimi-shots/charts.png" width="300" alt="Numbered charts on Discover"> |
 
-| Custom profile |
-|---|
-| <img src="./.imgs/mimi-shots/custom-profile.png" width="300" alt="Custom avatar and sidebar display name"> |
+| Settings sidebar | Appearance and themes |
+|---|---|
+| <img src="./.imgs/mimi-shots/drawer.png" width="300" alt="Numbered B2 settings sidebar"> | <img src="./.imgs/mimi-shots/appearance.png" width="300" alt="B2 light and dark theme selection"> |
 
 ## Plugins and music
 

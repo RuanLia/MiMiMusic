@@ -3,15 +3,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { showToast } from '@/components/overlay';
-import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
 import { useCurrentLyricLine, useLyric } from '@/core/lyric';
 import {
-    borderWidth,
     duration,
+    editorial,
     layout,
     opacity,
-    radius,
     space,
     useColors,
 } from '@/design';
@@ -36,9 +34,17 @@ const LyricPreview = memo(function LyricPreviewBase({
     const [current, next] = preview.length ? preview : previewLines(lines, 0);
     return (
         <Pressable
-            style={[styles.window, !compact && styles.spaced]}
+            style={({ pressed }) => [
+                styles.window,
+                { borderColor: colors.coverBorder },
+                pressed && styles.pressed,
+            ]}
             accessibilityRole="button"
-            accessibilityHint={current ? t('home.a11y.openLyrics') : undefined}
+            accessibilityLabel={
+                current
+                    ? `${current} · ${t('home.a11y.openLyrics')}`
+                    : t('musicDetail.noLyric')
+            }
             onPress={() => {
                 if (current) onOpen();
                 else
@@ -57,69 +63,57 @@ const LyricPreview = memo(function LyricPreviewBase({
                     entering={enter}
                     style={styles.lines}
                 >
+                    <View style={styles.quote}>
+                        <Text
+                            font="editorial"
+                            size="editorialLyric"
+                            color="danger"
+                            accessible={false}
+                        >
+                            “
+                        </Text>
+                        <Text
+                            font="editorial"
+                            size={compact ? 'lg' : 'editorialLyric'}
+                            weight="medium"
+                            numberOfLines={1}
+                            style={styles.current}
+                        >
+                            {current}
+                        </Text>
+                    </View>
                     <Text
-                        size={compact ? 'lg' : 'xl'}
-                        weight="bold"
-                        color="coverText"
+                        size="editorialCaption"
+                        color="textSecondary"
                         numberOfLines={1}
-                        lineHeight="normal"
-                    >
-                        {current}
-                    </Text>
-                    <Text
-                        size={compact ? 'xs' : 'sm'}
-                        color="coverTextSecondary"
-                        numberOfLines={1}
-                        lineHeight="normal"
-                        style={styles.next}
                     >
                         {next ?? ''}
                     </Text>
                 </Animated.View>
             ) : (
-                <Text color="coverTextSecondary" size="sm">
-                    {status === 'loading'
-                        ? t('common.loading')
-                        : t('musicDetail.noLyric')}
+                <Text color="textSecondary" size="sm">
+                    {t(
+                        status === 'loading'
+                            ? 'common.loading'
+                            : 'musicDetail.noLyric',
+                    )}
                 </Text>
             )}
-            {current ? (
-                <View
-                    style={[styles.expand, { borderColor: colors.coverBorder }]}
-                >
-                    <Text size="xs" color="coverTextSecondary" weight="medium">
-                        {t('home.feed.fullLyrics')}
-                    </Text>
-                    <Icon
-                        name="chevron-right"
-                        color="coverTextSecondary"
-                        size="sm"
-                    />
-                </View>
-            ) : null}
         </Pressable>
     );
 });
 const styles = StyleSheet.create({
-    spaced: { marginBottom: space['2xl'] },
     window: {
         minHeight: layout.hitTarget,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.md,
+        borderTopWidth: editorial.rule,
+        borderBottomWidth: editorial.rule,
+        paddingTop: editorial.lyricTop,
+        paddingBottom: editorial.lyricBottom,
         overflow: 'hidden',
     },
-    lines: { flex: 1, gap: space.xs },
-    expand: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        alignSelf: 'flex-start',
-        borderRadius: radius.full,
-        borderWidth: borderWidth.hairline,
-        paddingLeft: space.sm,
-        paddingRight: space.xs,
-        paddingVertical: space.xs,
-    },
-    next: { opacity: opacity.pressed },
+    lines: { gap: space.sm },
+    quote: { flexDirection: 'row', alignItems: 'baseline' },
+    current: { flex: 1, minWidth: 0 },
+    pressed: { opacity: opacity.pressed },
 });
 export { LyricPreview };

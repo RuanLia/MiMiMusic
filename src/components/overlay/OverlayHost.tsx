@@ -30,8 +30,16 @@ import { FullScreen } from './shells/FullScreen';
 import { Panel } from './shells/Panel';
 import { Toast } from './shells/Toast';
 
-import type { OverlayInstance } from './kernel/types';
+import type { OverlayInstance, PanelOptions } from './kernel/types';
 import type { ViewInstance } from 'react-native';
+
+/** 仅显式选用目录样式的面板换肤，遮罩跟随当前视觉栈顶。 */
+function isEditorialPanel(instance?: OverlayInstance) {
+    if (instance?.kind !== 'panel') return false;
+    const options = instance.options as PanelOptions | undefined;
+    const payload = instance.payload as { variant?: string } | undefined;
+    return options?.variant === 'editorial' || payload?.variant === 'editorial';
+}
 
 /** toast 层：独立订阅 toastsAtom，把频繁的 toast 变更隔离在 panel/dialog 渲染路径之外 */
 function ToastLayer() {
@@ -130,6 +138,7 @@ export function OverlayHost({
                 visible={backdropVisible}
                 onDismiss={dismissible ? dismissBackdrop : undefined}
                 effect={visualTop?.options?.backdropEffect}
+                editorialPanel={isEditorialPanel(visualTop)}
                 blurTarget={blurTarget}
             />
             {panels.map((panel, i) => {
@@ -144,7 +153,11 @@ export function OverlayHost({
                     panel.kind === 'fullscreen' ? (
                         <FullScreen {...shellProps} />
                     ) : (
-                        <Panel {...shellProps} covered={i < topLive} />
+                        <Panel
+                            {...shellProps}
+                            editorialPanel={isEditorialPanel(panel)}
+                            covered={i < topLive}
+                        />
                     ),
                 );
             })}

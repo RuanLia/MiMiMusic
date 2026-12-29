@@ -203,7 +203,7 @@ function RestoreConfirmPanelView({
 
     return (
         <ScrollView contentContainerStyle={styles.root}>
-            <Text size="xl" weight="bold" lineHeight="tight">
+            <Text size="xl" font="editorial" weight="bold" lineHeight="tight">
                 {t('restoreConfirmPanel.title')}
             </Text>
             <Text size="sm" color="textSecondary" style={styles.source}>
@@ -356,7 +356,9 @@ function RestoreConfirmPanelView({
 }
 
 /** 确认恢复面板：`await showRestoreConfirmPanel({ parsed })` → 选中的段与恢复模式，取消 / 返回键 / backdrop 为 undefined */
-export const showRestoreConfirmPanel = definePanel(RestoreConfirmPanelView);
+export const showRestoreConfirmPanel = definePanel(RestoreConfirmPanelView, {
+    variant: 'editorial',
+});
 
 const styles = StyleSheet.create({
     root: {

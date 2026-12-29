@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/Icon';
 import { Text } from '@/components/ui/Text';
-import { borderWidth, layout, radius, space, useColors } from '@/design';
+import { editorial, layout, radius, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
 import type { SettingsSection, SettingsSectionKey } from '../lib/sections';
@@ -13,12 +13,7 @@ interface SettingsNavPaneProps {
     onSelect(key: SettingsSectionKey): void;
 }
 
-/**
- * 设置·平板横屏左栏：分区目录
- *
- * 竖屏是一列到底的八个分区；横屏把分区标题拉成常驻目录，右栏只放当前分区——
- * 与 iPad 设置一致。选中态同时用底色、文字色与读屏态表达，不只靠颜色。
- */
+/** 设置·平板横屏左栏分区目录。 */
 export function SettingsNavPane({
     sections,
     activeKey,
@@ -41,7 +36,7 @@ export function SettingsNavPane({
                 showsVerticalScrollIndicator={false}
                 accessibilityRole="tablist"
             >
-                {sections.map(section => {
+                {sections.map((section, index) => {
                     const selected = section.key === activeKey;
                     return (
                         <Pressable
@@ -52,14 +47,18 @@ export function SettingsNavPane({
                             accessibilityLabel={t(section.titleKey)}
                             style={[
                                 styles.row,
+                                { borderBottomColor: colors.border },
                                 selected
-                                    ? { backgroundColor: colors.primarySoft }
+                                    ? {
+                                          backgroundColor: colors.primarySoft,
+                                          borderLeftWidth: editorial.heavyRule,
+                                          borderLeftColor: colors.danger,
+                                      }
                                     : null,
                             ]}
                         >
                             {({ pressed }) => (
                                 <>
-                                    {/* 按压反馈独立叠一层：已选中的行按下去也要有反应 */}
                                     {pressed ? (
                                         <View
                                             pointerEvents="none"
@@ -72,6 +71,18 @@ export function SettingsNavPane({
                                             ]}
                                         />
                                     ) : null}
+                                    <Text
+                                        size="sm"
+                                        font="editorial"
+                                        weight="black"
+                                        color={
+                                            selected
+                                                ? 'danger'
+                                                : 'textSecondary'
+                                        }
+                                    >
+                                        {String(index + 1).padStart(2, '0')}
+                                    </Text>
                                     <Icon
                                         name={section.icon}
                                         size="sm"
@@ -82,12 +93,12 @@ export function SettingsNavPane({
                                         }
                                     />
                                     <Text
-                                        size="md"
-                                        weight={selected ? 'bold' : 'regular'}
+                                        size="editorialBody"
+                                        style={styles.label}
+                                        weight={selected ? 'bold' : 'medium'}
                                         color={
                                             selected ? 'onPrimarySoft' : 'text'
                                         }
-                                        numberOfLines={1}
                                     >
                                         {t(section.titleKey)}
                                     </Text>
@@ -102,14 +113,11 @@ export function SettingsNavPane({
 }
 
 const styles = StyleSheet.create({
-    pane: {
-        width: layout.navPaneWidth,
-        borderRightWidth: borderWidth.hairline,
-    },
+    pane: { width: layout.navPaneWidth, borderRightWidth: editorial.rule },
+    label: { flex: 1 },
     list: {
         paddingHorizontal: layout.gutter.compact,
         paddingVertical: space.md,
-        gap: space.xs,
     },
     pressOverlay: {
         position: 'absolute',
@@ -122,9 +130,9 @@ const styles = StyleSheet.create({
     row: {
         flexDirection: 'row',
         alignItems: 'center',
-        gap: space.md,
-        minHeight: 48,
-        paddingHorizontal: layout.gutter.compact,
-        borderRadius: radius.md,
+        gap: space.sm,
+        minHeight: editorial.sectionRowHeight,
+        paddingHorizontal: space.sm,
+        borderBottomWidth: editorial.rule,
     },
 });

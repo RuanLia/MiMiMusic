@@ -21,7 +21,7 @@ import {
     useSleepRemainingSeconds,
     useSleepSchedule,
 } from '@/core/sleepTimer';
-import { borderWidth, space, useColors } from '@/design';
+import { borderWidth, editorial, space, useColors } from '@/design';
 import { Trans, useT } from '@/i18n';
 import { formatDurationLabel } from '@/utils/time';
 import { showTextPromptPanel } from '@/widgets/overlays/TextPromptPanel';
@@ -55,7 +55,7 @@ const RANGE_PARAMS = {
 /** 「{time} 后停止」里那段大号数字；提到组件外，避免每次 render 造新组件类型 */
 const STOPS_IN_TAGS = {
     time: (children: ReactNode) => (
-        <Text size="2xl" weight="bold">
+        <Text size="editorialTimer" font="editorial" weight="black">
             {children}
         </Text>
     ),
@@ -91,7 +91,7 @@ function selectedMinutes(schedule: SleepSchedule): number | null {
 function CountdownLine() {
     const remaining = useSleepRemainingSeconds();
     return (
-        <Text style={styles.live}>
+        <Text style={styles.live} numberOfLines={1} adjustsFontSizeToFit>
             <Trans
                 k="sleepTimerPanel.stopsIn"
                 values={{ time: formatDurationLabel(remaining ?? 0) }}
@@ -144,6 +144,7 @@ function SleepTimerPanelView(_: OverlayProps<void, void>) {
      */
     const openCustom = async () => {
         const minutes = await showTextPromptPanel<number>({
+            variant: 'editorial',
             title: t('sleepTimerPanel.customTitle'),
             message: t('sleepTimerPanel.customMessage', RANGE_PARAMS),
             placeholder: t('sleepTimerPanel.customPlaceholder'),
@@ -175,18 +176,23 @@ function SleepTimerPanelView(_: OverlayProps<void, void>) {
 
     return (
         <View style={styles.root}>
-            <View style={[styles.head, { borderBottomColor: colors.border }]}>
+            <View style={[styles.head, { borderBottomColor: colors.text }]}>
                 <View style={styles.headCopy}>
                     {counting ? (
                         <>
-                            <Text size="sm" color="textSecondary">
+                            <Text size="xl" font="editorial" weight="bold">
                                 {t('sleepTimerPanel.title')}
                             </Text>
                             <CountdownLine />
                         </>
                     ) : (
                         <>
-                            <Text size="xl" weight="bold" lineHeight="tight">
+                            <Text
+                                size="xl"
+                                font="editorial"
+                                weight="bold"
+                                lineHeight="tight"
+                            >
                                 {expired
                                     ? t('sleepTimerPanel.expiredTitle')
                                     : t('sleepTimerPanel.title')}
@@ -207,7 +213,7 @@ function SleepTimerPanelView(_: OverlayProps<void, void>) {
                 </View>
                 {/* 顺延只在倒计时中有意义，贴着大号数字右侧、与其底沿对齐 */}
                 {counting ? (
-                    <Button size="sm" variant="outline" onPress={extend}>
+                    <Button variant="outline" onPress={extend}>
                         {t('sleepTimerPanel.extend', { count: EXTEND_MINUTES })}
                     </Button>
                 ) : null}
@@ -250,7 +256,11 @@ function SleepTimerPanelView(_: OverlayProps<void, void>) {
 
             <View style={[styles.switchRow, { borderTopColor: colors.border }]}>
                 <View style={styles.switchMain}>
-                    <Text style={styles.switchLabel}>
+                    <Text
+                        size="editorialBody"
+                        weight="medium"
+                        style={styles.switchLabel}
+                    >
                         {t('sleepTimerPanel.waitForCurrentEnd')}
                     </Text>
                     <Switch
@@ -262,7 +272,7 @@ function SleepTimerPanelView(_: OverlayProps<void, void>) {
                     />
                 </View>
                 {/* 说明描述整行、不该被开关的列宽挤，故独占全宽放在下方 */}
-                <Text size="sm" color="textSecondary" style={styles.switchHint}>
+                <Text size="xs" color="textSecondary" style={styles.switchHint}>
                     {t('sleepTimerPanel.waitForCurrentEndHint')}
                 </Text>
             </View>
@@ -271,7 +281,10 @@ function SleepTimerPanelView(_: OverlayProps<void, void>) {
 }
 
 /** 定时关闭面板：`showSleepTimerPanel()` */
-export const showSleepTimerPanel = definePanel<void, void>(SleepTimerPanelView);
+export const showSleepTimerPanel = definePanel<void, void>(
+    SleepTimerPanelView,
+    { variant: 'editorial' },
+);
 
 const styles = StyleSheet.create({
     root: {
@@ -283,10 +296,10 @@ const styles = StyleSheet.create({
         // 底沿对齐：顺延按钮贴着倒计时大号数字的基线一侧，不被文案块的高度顶起来
         alignItems: 'flex-end',
         gap: space.md,
-        paddingHorizontal: space.lg,
+        marginHorizontal: editorial.gutter,
         // 顶部不留白：Panel 壳的抓手已经给了呼吸区，再加就是一节空档
         paddingBottom: space.lg,
-        borderBottomWidth: borderWidth.hairline,
+        borderBottomWidth: editorial.heavyRule,
     },
     headCopy: {
         flex: 1,
@@ -299,14 +312,14 @@ const styles = StyleSheet.create({
         marginTop: space.xs,
     },
     live: {
-        marginTop: 2,
+        marginTop: editorial.rule,
     },
     body: {
         flexGrow: 1,
         flexShrink: 1,
     },
     switchRow: {
-        paddingHorizontal: space.lg,
+        paddingHorizontal: editorial.gutter,
         paddingVertical: space.md,
         borderTopWidth: borderWidth.hairline,
     },

@@ -4,16 +4,16 @@ import { Linking, ScrollView, StyleSheet } from 'react-native';
 
 import authorAvatarSource from '@/assets/images/author-avatar.jpg';
 import { AppBar } from '@/components/layout/AppBar';
-import { PaperPane } from '@/components/layout/PaperPane';
 import { Screen } from '@/components/layout/Screen';
 import { showToast } from '@/components/overlay';
 import { Icon } from '@/components/ui/Icon';
 import { Image } from '@/components/ui/Image';
 import { ListItem } from '@/components/ui/ListItem';
 import { Section } from '@/components/ui/Section';
+import { Spinner } from '@/components/ui/Spinner';
 import { Text } from '@/components/ui/Text';
 import { errorLog, useErrorRecords } from '@/core/errorLog';
-import { layout, radius, space } from '@/design';
+import { EditorialScope, layout, radius, space } from '@/design';
 import { useBackAction } from '@/hooks/useBackAction';
 import { useContentColumn } from '@/hooks/useContentColumn';
 import { useT } from '@/i18n';
@@ -25,6 +25,7 @@ import { showThirdPartyLicensesPanel } from '@/widgets/overlays/ThirdPartyLicens
 
 import { AppIdentity } from './components/AppIdentity';
 import { ChannelChip, ChannelChipRow } from './components/ChannelChips';
+import { useCheckUpdate } from './hooks/useCheckUpdate';
 
 /** 作者头像边长（dp）：沿用列表内头像刻度，与身份行其余部分同高 */
 const AVATAR_SIZE = 40;
@@ -38,6 +39,7 @@ const LICENSE_SPDX_ID = 'AGPL-3.0-only';
  */
 export default function AboutScreen() {
     const t = useT();
+    const { checking, checkUpdate } = useCheckUpdate();
     const back = useBackAction();
     // 平板：整页是一次线性阅读，限阅读宽（手机 undefined，样式原样）
     const column = useContentColumn('reading');
@@ -65,13 +67,15 @@ export default function AboutScreen() {
     );
 
     return (
-        <Screen edges={['bottom']}>
-            <AppBar
-                title={t('common.about')}
-                leading={back}
-                contentWidth="reading"
-            />
-            <PaperPane width="reading">
+        <EditorialScope darkAware secondary>
+            <Screen edges={['bottom']}>
+                <AppBar
+                    variant="editorial"
+                    edition="07"
+                    title={t('common.about')}
+                    leading={back}
+                    contentWidth="reading"
+                />
                 <ScrollView
                     contentContainerStyle={
                         column ? [styles.content, column] : styles.content
@@ -125,7 +129,9 @@ export default function AboutScreen() {
                         </ChannelChipRow>
                         <ListItem
                             title={
-                                <Text>{t('about.author.developerWords')}</Text>
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.author.developerWords')}
+                                </Text>
                             }
                             trailing={detailIcon}
                             trailingInline
@@ -139,9 +145,13 @@ export default function AboutScreen() {
 
                     <Section title={t('about.section.feedback')}>
                         <ListItem
-                            title={<Text>{t('errorLog.entry')}</Text>}
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('errorLog.entry')}
+                                </Text>
+                            }
                             subtitle={
-                                <Text size="sm" color="textSecondary">
+                                <Text size="xs" color="textSecondary">
                                     {errorCount > 0
                                         ? t('errorLog.count', {
                                               count: errorCount,
@@ -160,9 +170,13 @@ export default function AboutScreen() {
                             onPress={() => navigation.navigate('ErrorLog')}
                         />
                         <ListItem
-                            title={<Text>{t('about.issue')}</Text>}
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.issue')}
+                                </Text>
+                            }
                             subtitle={
-                                <Text size="sm" color="textSecondary">
+                                <Text size="xs" color="textSecondary">
                                     {t('about.issueChannel')}
                                 </Text>
                             }
@@ -173,12 +187,12 @@ export default function AboutScreen() {
                         />
                         <ListItem
                             title={
-                                <Text>
+                                <Text size="editorialBody" weight="medium">
                                     {t('about.channel.officialAccount')}
                                 </Text>
                             }
                             subtitle={
-                                <Text size="sm" color="textSecondary">
+                                <Text size="xs" color="textSecondary">
                                     {t('about.channel.officialAccountName')}
                                 </Text>
                             }
@@ -199,9 +213,13 @@ export default function AboutScreen() {
 
                     <Section title={t('about.section.channels')}>
                         <ListItem
-                            title={<Text>{t('about.website')}</Text>}
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.website')}
+                                </Text>
+                            }
                             subtitle={
-                                <Text size="sm" color="textSecondary">
+                                <Text size="xs" color="textSecondary">
                                     {officialLinks.website}
                                 </Text>
                             }
@@ -211,9 +229,13 @@ export default function AboutScreen() {
                             accessibilityHint={t('about.a11y.externalLinkHint')}
                         />
                         <ListItem
-                            title={<Text>{t('about.repository')}</Text>}
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.repository')}
+                                </Text>
+                            }
                             subtitle={
-                                <Text size="sm" color="textSecondary">
+                                <Text size="xs" color="textSecondary">
                                     {officialLinks.repository}
                                 </Text>
                             }
@@ -226,9 +248,32 @@ export default function AboutScreen() {
 
                     <Section title={t('about.section.terms')}>
                         <ListItem
-                            title={<Text>{t('about.license')}</Text>}
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.update.check')}
+                                </Text>
+                            }
+                            trailing={
+                                checking ? (
+                                    <Spinner size="sm" color="textSecondary" />
+                                ) : (
+                                    detailIcon
+                                )
+                            }
+                            trailingInline
+                            busy={checking}
+                            disabled={checking}
+                            onPress={checkUpdate}
+                            accessibilityLabel={t('about.update.check')}
+                        />
+                        <ListItem
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.license')}
+                                </Text>
+                            }
                             subtitle={
-                                <Text size="sm" color="textSecondary">
+                                <Text size="xs" color="textSecondary">
                                     {LICENSE_SPDX_ID}
                                 </Text>
                             }
@@ -239,7 +284,9 @@ export default function AboutScreen() {
                         />
                         <ListItem
                             title={
-                                <Text>{t('about.redistributionTerms')}</Text>
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.redistributionTerms')}
+                                </Text>
                             }
                             trailing={detailIcon}
                             trailingInline
@@ -250,7 +297,11 @@ export default function AboutScreen() {
                             accessibilityHint={t('about.a11y.detailHint')}
                         />
                         <ListItem
-                            title={<Text>{t('about.thirdPartyLicenses')}</Text>}
+                            title={
+                                <Text size="editorialBody" weight="medium">
+                                    {t('about.thirdPartyLicenses')}
+                                </Text>
+                            }
                             trailing={detailIcon}
                             trailingInline
                             dense
@@ -261,13 +312,12 @@ export default function AboutScreen() {
                         />
                     </Section>
                 </ScrollView>
-            </PaperPane>
-        </Screen>
+            </Screen>
+        </EditorialScope>
     );
 }
 
 const styles = StyleSheet.create({
-    // 宽屏限宽居中：整页是一次线性阅读，行宽再长只会让眼睛来回扫
     content: {
         gap: space.lg,
         paddingBottom: space['3xl'],

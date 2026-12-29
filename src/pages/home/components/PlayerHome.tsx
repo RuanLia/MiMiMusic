@@ -1,5 +1,4 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useState } from 'react';
 import {
     BackHandler,
@@ -19,27 +18,32 @@ import { Text } from '@/components/ui/Text';
 import {
     PlaybackState,
     player,
-    useCanSkipInQueue,
     useCurrentMusic,
     usePlaybackState,
     useQueue,
 } from '@/core/player';
 import { usePlugins } from '@/core/plugin';
-import { duration, iconSize, layout, radius, space, useColors } from '@/design';
+import {
+    duration,
+    editorial,
+    iconSize,
+    layout,
+    opacity,
+    space,
+    useColors,
+} from '@/design';
 import { useT } from '@/i18n';
-import { colord } from '@/utils/color';
 import { isLocalPlatform, mediaKey } from '@/utils/media';
 import { firstNonBlank } from '@/utils/text';
 import { useLocalMusicCover } from '@/widgets/hooks/useLocalMusicCover';
-import { Backdrop } from '@/widgets/player/Backdrop';
 import { Progress } from '@/widgets/player/Progress';
 
 import { useCoverGesture } from '../hooks/useCoverGesture';
 
+import { EditorialHero } from './EditorialHero';
 import { FeedHeader } from './FeedNavigation';
 import { FullLyrics } from './FullLyrics';
 import { LyricPreview } from './LyricPreview';
-import { RecordSleeve } from './RecordSleeve';
 import { TrackInfo } from './TrackInfo';
 
 import type { MusicItem } from '@/types';
@@ -47,70 +51,10 @@ import type { MusicItem } from '@/types';
 const enterNext = FadeInDown.duration(duration.base);
 const enterPrevious = FadeInUp.duration(duration.base);
 
-function EmptyPlayer({ size }: { size: number }) {
-    const t = useT();
-    const colors = useColors();
-    const navigation = useNavigation();
-    const plugins = usePlugins();
-    const queue = useQueue();
-    const first = queue[0];
-    const local = Platform.OS === 'android';
-    return (
-        <ScrollView contentContainerStyle={styles.empty}>
-            {size > iconSize['3xl'] ? (
-                <RecordSleeve
-                    size={size}
-                    artwork={firstNonBlank(first?.artwork)}
-                />
-            ) : null}
-            <Text size="2xl" weight="bold" color="coverText" numberOfLines={2}>
-                {firstNonBlank(first?.title) ?? t('home.feed.empty')}
-            </Text>
-            {!first ? (
-                <Text
-                    size="md"
-                    color="coverTextSecondary"
-                    lineHeight="relaxed"
-                    style={styles.prompt}
-                >
-                    {t(
-                        plugins.length || !local
-                            ? 'home.feed.pickSource'
-                            : 'home.feed.noPlugins',
-                    )}
-                </Text>
-            ) : null}
-            <Pressable
-                accessibilityRole="button"
-                style={[styles.start, { backgroundColor: colors.coverText }]}
-                onPress={() => {
-                    if (first) player.play().catch(() => {});
-                    else navigation.navigate(local ? 'LocalMusic' : 'Library');
-                }}
-            >
-                <Icon
-                    name={first ? 'play' : local ? 'folder-open' : 'list-music'}
-                    color="coverVeil"
-                />
-                <Text weight="bold" color="coverVeil">
-                    {t(
-                        first
-                            ? 'common.play'
-                            : local
-                            ? 'localMusic.title'
-                            : 'media.type.playlist',
-                    )}
-                </Text>
-            </Pressable>
-        </ScrollView>
-    );
-}
-
 function Song({
     item,
     artwork,
     queueName,
-    wide,
     compact,
     direction,
     onSwipe,
@@ -119,17 +63,27 @@ function Song({
     item: MusicItem;
     artwork?: string;
     queueName?: string;
-    wide: boolean;
     compact: boolean;
     direction: number;
     onSwipe: (dir: number) => void;
     blocked: boolean;
 }) {
     const t = useT();
-    const [size, setSize] = useState(0);
     const playing = usePlaybackState() === PlaybackState.Playing;
-    const canSkip = useCanSkipInQueue();
+    const queue = useQueue();
     const key = mediaKey(item);
+    const position =
+        Math.max(
+            0,
+            queue.findIndex(track => mediaKey(track) === key),
+        ) + 1;
+    const source = isLocalPlatform(item.platform)
+        ? t('localMusic.title')
+        : item.platform;
+    const byline = t('home.editorial.byline', {
+        artist: firstNonBlank(item.artist) ?? t('media.unknownArtist'),
+        source,
+    });
     const [lyricKey, setLyricKey] = useState<string>();
     const expanded = lyricKey === key;
     useEffect(() => {
@@ -157,93 +111,158 @@ function Song({
     return (
         <GestureDetector gesture={pan}>
             <View style={styles.root}>
-                <FeedHeader />
-                <Animated.View
-                    style={[styles.song, wide ? styles.wide : null, style]}
-                >
+                <FeedHeader
+                    issue={t('home.editorial.track', {
+                        number: String(position).padStart(2, '0'),
+                        source: queueName ?? source,
+                    })}
+                />
+                <Animated.View style={[styles.song, style]}>
                     {expanded ? (
-                        <FullLyrics onClose={close} />
-                    ) : (
-                        <GestureDetector gesture={gesture}>
-                            <View
-                                accessible
-                                accessibilityRole="button"
-                                accessibilityLabel={t(
-                                    playing
-                                        ? 'musicDetail.a11y.pause'
-                                        : 'musicDetail.a11y.play',
-                                )}
-                                accessibilityHint={t('home.a11y.coverGestures')}
-                                onAccessibilityTap={toggle}
-                                style={styles.stage}
-                                onLayout={e => {
-                                    const { width, height } =
-                                        e.nativeEvent.layout;
-                                    setSize(
-                                        Math.max(
-                                            0,
-                                            Math.floor(
-                                                Math.min(
-                                                    width,
-                                                    (height - space.sm) / 0.94,
-                                                    layout.playerContentMaxWidth,
-                                                ),
-                                            ),
-                                        ),
-                                    );
-                                }}
-                            >
-                                {size > 0 ? (
-                                    <View>
-                                        <Animated.View
-                                            key={mediaKey(item)}
-                                            entering={
-                                                direction < 0
-                                                    ? enterPrevious
-                                                    : enterNext
-                                            }
-                                        >
-                                            <RecordSleeve
-                                                artwork={artwork}
-                                                size={size}
-                                            />
-                                        </Animated.View>
-                                        <Animated.View
-                                            pointerEvents="none"
-                                            style={[styles.burst, feedback]}
-                                        >
-                                            <Icon
-                                                name="heart-filled"
-                                                color="danger"
-                                                size={iconSize['3xl'] * 2}
-                                            />
-                                        </Animated.View>
-                                    </View>
-                                ) : null}
-                            </View>
-                        </GestureDetector>
-                    )}
-                    <View style={wide ? styles.side : undefined}>
-                        {!expanded ? (
-                            <LyricPreview
-                                compact={compact}
-                                onOpen={() => setLyricKey(key)}
-                            />
-                        ) : null}
-                        <TrackInfo
-                            key={mediaKey(item)}
-                            item={item}
-                            compact={compact}
-                            queueName={queueName}
-                            showHint={
-                                !expanded && canSkip && !direction && !compact
+                        <FullLyrics
+                            title={
+                                firstNonBlank(item.title) ??
+                                t('media.unknownTitle')
                             }
+                            onClose={close}
                         />
-                        <Progress key={`progress:${mediaKey(item)}`} inline />
-                    </View>
+                    ) : (
+                        <ScrollView
+                            showsVerticalScrollIndicator={false}
+                            contentContainerStyle={styles.paper}
+                        >
+                            <GestureDetector gesture={gesture}>
+                                <View
+                                    style={[
+                                        styles.hero,
+                                        compact && styles.compactHero,
+                                    ]}
+                                    accessibilityRole="button"
+                                    accessibilityLabel={t(
+                                        playing
+                                            ? 'musicDetail.a11y.pause'
+                                            : 'musicDetail.a11y.play',
+                                    )}
+                                    accessibilityHint={t(
+                                        'home.a11y.coverGestures',
+                                    )}
+                                    onAccessibilityTap={toggle}
+                                >
+                                    <Animated.View
+                                        style={styles.frame}
+                                        key={key}
+                                        entering={
+                                            direction < 0
+                                                ? enterPrevious
+                                                : enterNext
+                                        }
+                                    >
+                                        <EditorialHero
+                                            title={
+                                                firstNonBlank(item.title) ??
+                                                t('media.unknownTitle')
+                                            }
+                                            artwork={artwork}
+                                            byline={byline}
+                                            compact={compact}
+                                        />
+                                    </Animated.View>
+                                    <Animated.View
+                                        pointerEvents="none"
+                                        style={[styles.burst, feedback]}
+                                    >
+                                        <Icon
+                                            name="heart-filled"
+                                            color="danger"
+                                            size={iconSize['3xl']}
+                                        />
+                                    </Animated.View>
+                                </View>
+                            </GestureDetector>
+                            <View
+                                style={[
+                                    styles.lyric,
+                                    compact && styles.compactLyric,
+                                ]}
+                            >
+                                <LyricPreview
+                                    compact={compact}
+                                    onOpen={() => setLyricKey(key)}
+                                />
+                            </View>
+                            <View style={styles.meta}>
+                                <TrackInfo
+                                    key={key}
+                                    item={item}
+                                    compact={compact}
+                                    source={source}
+                                />
+                                <Progress key={`progress:${key}`} />
+                            </View>
+                        </ScrollView>
+                    )}
+                    {expanded ? (
+                        <View style={styles.controls}>
+                            <TrackInfo item={item} compact />
+                            <Progress key={`progress:${key}`} />
+                        </View>
+                    ) : null}
                 </Animated.View>
             </View>
         </GestureDetector>
+    );
+}
+
+function EmptyPlayer() {
+    const t = useT();
+    const queue = useQueue();
+    const first = queue[0];
+    const navigation = useNavigation();
+    const plugins = usePlugins();
+    const local = Platform.OS === 'android';
+    const colors = useColors();
+    return (
+        <View style={styles.empty}>
+            <Text
+                font="editorial"
+                size="editorialTitleLong"
+                weight="black"
+                numberOfLines={2}
+            >
+                {firstNonBlank(first?.title) ?? t('home.feed.empty')}
+            </Text>
+            {!first ? (
+                <Text color="textSecondary">
+                    {t(
+                        plugins.length || !local
+                            ? 'home.feed.pickSource'
+                            : 'home.feed.noPlugins',
+                    )}
+                </Text>
+            ) : null}
+            <Pressable
+                accessibilityRole="button"
+                onPress={() => {
+                    if (first) player.play().catch(() => {});
+                    else navigation.navigate(local ? 'LocalMusic' : 'Library');
+                }}
+                style={({ pressed }) => [
+                    styles.start,
+                    { borderColor: colors.border },
+                    pressed && styles.pressed,
+                ]}
+            >
+                <Text weight="bold">
+                    {t(
+                        first
+                            ? 'common.play'
+                            : local
+                            ? 'localMusic.title'
+                            : 'media.type.playlist',
+                    )}
+                </Text>
+            </Pressable>
+        </View>
     );
 }
 
@@ -254,13 +273,10 @@ function PlayerHome({
     queueName?: string;
     blocked: boolean;
 }) {
-    const { width, height } = useWindowDimensions();
+    const { height } = useWindowDimensions();
     const insets = useSafeAreaInsets();
-    const wide =
-        width > height &&
-        width - insets.left - insets.right >= layout.playerContentMaxWidth;
     const compact =
-        height - insets.top - insets.bottom < layout.playerContentMaxWidth;
+        height - insets.top - insets.bottom < editorial.compactPlayerHeight;
     const item = useCurrentMusic();
     const localArt = useLocalMusicCover(
         item && isLocalPlatform(item.platform) && !item.artwork
@@ -270,40 +286,25 @@ function PlayerHome({
     const artwork = firstNonBlank(item?.artwork, localArt);
     const colors = useColors();
     const [direction, setDirection] = useState(0);
-    const emptySize = Math.min(
-        width * 0.52,
-        height * 0.26,
-        layout.playerContentMaxWidth / 2,
-    );
     return (
-        <View style={styles.root}>
-            <Backdrop key={item ? mediaKey(item) : 'empty'} artwork={artwork} />
-            {!artwork ? (
-                <LinearGradient
-                    pointerEvents="none"
-                    colors={[
-                        colord(colors.coverAccent).alpha(0.24).toRgbString(),
-                        colors.coverVeil,
-                    ]}
-                    style={StyleSheet.absoluteFill}
-                    start={{ x: 0.9, y: 0 }}
-                    end={{ x: 0.35, y: 0.82 }}
-                />
-            ) : null}
-            <View
-                style={[
-                    styles.content,
-                    wide ? styles.landscape : null,
-                    { paddingTop: insets.top },
-                ]}
-            >
+        <View
+            style={[
+                styles.root,
+                {
+                    backgroundColor: colors.background,
+                    paddingTop: insets.top,
+                    paddingLeft: insets.left,
+                    paddingRight: insets.right,
+                },
+            ]}
+        >
+            <View style={styles.content}>
                 {item ? (
                     <Song
                         item={item}
                         blocked={blocked}
                         queueName={queueName}
                         artwork={artwork}
-                        wide={wide}
                         compact={compact}
                         direction={direction}
                         onSwipe={setDirection}
@@ -311,14 +312,13 @@ function PlayerHome({
                 ) : (
                     <>
                         <FeedHeader />
-                        <EmptyPlayer size={emptySize} />
+                        <EmptyPlayer />
                     </>
                 )}
             </View>
         </View>
     );
 }
-
 const styles = StyleSheet.create({
     root: { flex: 1, overflow: 'hidden' },
     content: {
@@ -327,38 +327,45 @@ const styles = StyleSheet.create({
         maxWidth: layout.playerContentMaxWidth,
         alignSelf: 'center',
     },
-    landscape: { maxWidth: layout.playerContentMaxWidth * 2 },
-    song: {
-        flex: 1,
-        paddingHorizontal: layout.screenGutter + space.xs,
-        paddingBottom: space.sm,
-        gap: space.sm,
-        overflow: 'hidden',
+    song: { flex: 1 },
+    paper: {
+        flexGrow: 1,
+        justifyContent: 'space-between',
+        paddingHorizontal: editorial.gutter,
+        paddingBottom: space.md,
     },
-    wide: { flexDirection: 'row', gap: space.xl },
-    side: { flex: 1, justifyContent: 'center', gap: space.sm },
-    stage: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+    hero: {
+        flexGrow: 1,
+        minHeight: editorial.heroHeight,
+        maxHeight: editorial.heroMaxHeight,
+    },
+    compactHero: { minHeight: editorial.compactHeroHeight },
+    frame: { flexGrow: 1 },
+    lyric: { marginTop: editorial.lyricGap },
+    compactLyric: { marginTop: space.md },
+    meta: { marginTop: editorial.metaGap, gap: space.sm },
+    controls: {
+        paddingHorizontal: editorial.gutter,
+        paddingVertical: space.sm,
+        gap: space.sm,
+    },
+    empty: {
+        flex: 1,
+        justifyContent: 'center',
+        paddingHorizontal: editorial.gutter,
+        gap: space.xl,
+    },
+    start: {
+        minHeight: layout.hitTarget,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderWidth: editorial.rule,
+    },
     burst: {
         ...StyleSheet.absoluteFill,
         alignItems: 'center',
         justifyContent: 'center',
     },
-    empty: {
-        flexGrow: 1,
-        alignItems: 'center',
-        justifyContent: 'center',
-        paddingHorizontal: space['2xl'],
-        gap: space.lg,
-    },
-    prompt: { textAlign: 'center' },
-    start: {
-        borderRadius: radius.full,
-        minHeight: layout.hitTarget,
-        paddingHorizontal: space.xl,
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: space.sm,
-    },
+    pressed: { opacity: opacity.pressed },
 });
-
 export { PlayerHome };

@@ -25,6 +25,7 @@ jest.mock('@/components/ui/Icon', () => ({ Icon: 'Icon' }));
 jest.mock('@/components/ui/IconButton', () => ({ IconButton: 'IconButton' }));
 jest.mock('@/components/ui/Text', () => ({ Text: 'Text' }));
 jest.mock('@/design', () => ({
+    editorial: {},
     borderWidth: {},
     iconSize: {},
     layout: {},

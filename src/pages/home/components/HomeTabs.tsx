@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Screen } from '@/components/layout/Screen';
 import { useHasBlockingOverlay } from '@/components/overlay';
 import { player, useQueue } from '@/core/player';
+import { EditorialScope } from '@/design';
 import { firstNonBlank } from '@/utils/text';
 
 import { queueMatches } from '../lib/queueMatches';
@@ -63,26 +64,41 @@ function HomeTabs() {
         [],
     );
     return (
-        <Screen
-            background={tab === 'music' ? 'coverVeil' : 'background'}
-            edges={[]}
-        >
-            {tab === 'music' ? (
-                <PlayerHome
-                    queueName={name}
-                    blocked={blocked || drawer === 'open'}
+        <EditorialScope>
+            <Screen
+                background={tab === 'music' ? 'coverVeil' : 'background'}
+                edges={[]}
+            >
+                {tab === 'music' ? (
+                    <PlayerHome
+                        queueName={name}
+                        blocked={blocked || drawer === 'open'}
+                    />
+                ) : (
+                    <View
+                        style={[
+                            styles.page,
+                            {
+                                paddingTop: insets.top,
+                                paddingLeft: insets.left,
+                                paddingRight: insets.right,
+                            },
+                        ]}
+                    >
+                        {tab === 'discover' ? (
+                            <DiscoverPage onPlay={play} />
+                        ) : (
+                            <MinePage onPlay={play} />
+                        )}
+                    </View>
+                )}
+                <FeedFooter
+                    active={tab}
+                    onChange={setTab}
+                    bottom={insets.bottom}
                 />
-            ) : (
-                <View style={[styles.page, { paddingTop: insets.top }]}>
-                    {tab === 'discover' ? (
-                        <DiscoverPage onPlay={play} />
-                    ) : (
-                        <MinePage onPlay={play} />
-                    )}
-                </View>
-            )}
-            <FeedFooter active={tab} onChange={setTab} bottom={insets.bottom} />
-        </Screen>
+            </Screen>
+        </EditorialScope>
     );
 }
 const styles = StyleSheet.create({ page: { flex: 1 } });

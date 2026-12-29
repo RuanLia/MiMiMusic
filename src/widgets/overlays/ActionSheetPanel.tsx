@@ -9,7 +9,7 @@ import { ScrollView } from 'react-native-gesture-handler';
 import { definePanel } from '@/components/overlay';
 import { PanelRow } from '@/components/ui/PanelRow';
 import { Text } from '@/components/ui/Text';
-import { space } from '@/design';
+import { editorial, space, useColors } from '@/design';
 
 import type { OverlayProps } from '@/components/overlay';
 import type { IconName } from '@/components/ui/icons.generated';
@@ -37,6 +37,7 @@ export interface ActionSheetItem {
 }
 
 export interface ActionSheetOptions {
+    variant?: 'default' | 'editorial';
     /** 缺省=不显示；页面级溢出菜单通常不传，条目级上下文菜单传条目名 */
     title?: string;
     items: ActionSheetItem[];
@@ -46,6 +47,7 @@ function ActionSheetPanelView({
     payload,
     close,
 }: OverlayProps<ActionSheetOptions, void>) {
+    const colors = useColors();
     const onSelect = (item: ActionSheetItem) => {
         close();
         item.onPress();
@@ -56,11 +58,23 @@ function ActionSheetPanelView({
         <View style={styles.root}>
             {payload.title ? (
                 <Text
+                    font={
+                        payload.variant === 'editorial'
+                            ? 'editorial'
+                            : undefined
+                    }
                     size="xl"
                     weight="bold"
                     lineHeight="tight"
                     numberOfLines={1}
-                    style={styles.title}
+                    style={
+                        payload.variant === 'editorial'
+                            ? [
+                                  styles.heading,
+                                  { borderBottomColor: colors.text },
+                              ]
+                            : styles.title
+                    }
                 >
                     {payload.title}
                 </Text>
@@ -94,6 +108,11 @@ function ActionSheetPanelView({
 export const showActionSheetPanel = definePanel(ActionSheetPanelView);
 
 const styles = StyleSheet.create({
+    heading: {
+        marginHorizontal: editorial.gutter,
+        paddingBottom: space.md,
+        borderBottomWidth: editorial.heavyRule,
+    },
     root: {
         flexGrow: 1,
         flexShrink: 1,

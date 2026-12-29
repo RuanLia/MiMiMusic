@@ -12,6 +12,7 @@ import {
     useQueue,
 } from '@/core/player';
 import {
+    editorial,
     borderWidth,
     iconSize,
     layout,
@@ -25,11 +26,18 @@ import { useT } from '@/i18n';
 type HomeTab = 'discover' | 'music' | 'mine';
 const tabs = ['discover', 'music', 'mine'] as const;
 
-function FeedHeader() {
+function FeedHeader({
+    issue,
+    search = true,
+}: {
+    issue?: string;
+    search?: boolean;
+}) {
     const navigation = useNavigation();
+    const colors = useColors();
     const t = useT();
     return (
-        <View style={styles.header}>
+        <View style={[styles.header, { borderBottomColor: colors.text }]}>
             <IconButton
                 icon="menu"
                 size="lg"
@@ -37,13 +45,37 @@ function FeedHeader() {
                 accessibilityLabel={t('home.a11y.openDrawer')}
                 onPress={() => navigation.dispatch(DrawerActions.openDrawer())}
             />
-            <IconButton
-                icon="search"
-                size="lg"
-                tone="coverText"
-                accessibilityLabel={t('home.searchPrompt')}
-                onPress={() => navigation.navigate('SearchPage')}
-            />
+            <View style={styles.masthead}>
+                <Text
+                    font="editorial"
+                    size="sm"
+                    weight="black"
+                    numberOfLines={1}
+                    style={styles.brand}
+                >
+                    {t('home.editorial.brand')}
+                </Text>
+                {issue ? (
+                    <Text
+                        size="editorialKicker"
+                        color="textSecondary"
+                        numberOfLines={1}
+                        ellipsizeMode="tail"
+                        style={styles.issue}
+                    >
+                        {issue}
+                    </Text>
+                ) : null}
+            </View>
+            {search ? (
+                <IconButton
+                    icon="search"
+                    size="lg"
+                    tone="coverText"
+                    accessibilityLabel={t('home.searchPrompt')}
+                    onPress={() => navigation.navigate('SearchPage')}
+                />
+            ) : null}
         </View>
     );
 }
@@ -101,11 +133,19 @@ function CenterPlayback() {
                 pressed || empty ? styles.pressed : null,
             ]}
         >
-            <View style={[styles.disc, { borderColor: colors.coverText }]}>
+            <View
+                style={[
+                    styles.disc,
+                    {
+                        borderColor: colors.coverText,
+                        backgroundColor: colors.coverText,
+                    },
+                ]}
+            >
                 <Icon
                     name={playing ? 'pause' : 'play'}
                     size="lg"
-                    color="coverText"
+                    color="coverVeil"
                 />
             </View>
         </Pressable>
@@ -184,14 +224,18 @@ function FeedFooter({
 
 const styles = StyleSheet.create({
     disc: {
-        width: layout.hitTarget,
-        height: layout.hitTarget,
+        width: layout.hitTarget + space.md,
+        height: layout.hitTarget + space.md,
         borderRadius: radius.full,
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: borderWidth.hairline * 2,
     },
+    masthead: { flex: 1, minWidth: 0, gap: space.xs },
+    brand: { letterSpacing: editorial.kickerTracking },
+    issue: { letterSpacing: editorial.issueTracking },
     header: {
+        borderBottomWidth: editorial.heavyRule,
         flexDirection: 'row',
         justifyContent: 'space-between',
         paddingHorizontal: space.md,

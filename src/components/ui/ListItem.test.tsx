@@ -26,7 +26,8 @@ jest.mock('@/design', () => ({
     },
     opacity: { disabled: 0.4 },
     space: { xs: 4, sm: 8, md: 12, lg: 16 },
-    useColors: () => ({ primarySoft: '#eee', ripple: '#ddd' }),
+    useColors: () => ({ primarySoft: '#eee', ripple: '#ddd', border: '#ccc' }),
+    useEditorialSecondary: () => false,
 }));
 
 function render(element: React.ReactElement): ReactTestRenderer {

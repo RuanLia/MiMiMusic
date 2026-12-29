@@ -26,5 +26,9 @@ export function showLanguagePicker(): void {
             setLocale(locale);
         },
     }));
-    showActionSheetPanel({ title: t('home.drawer.language'), items });
+    showActionSheetPanel({
+        variant: 'editorial',
+        title: t('home.drawer.language'),
+        items,
+    });
 }

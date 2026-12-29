@@ -70,7 +70,7 @@ function BackupContentPanelView({
 
     return (
         <ScrollView contentContainerStyle={styles.root}>
-            <Text size="xl" weight="bold" lineHeight="tight">
+            <Text size="xl" font="editorial" weight="bold" lineHeight="tight">
                 {t('backupContentPanel.title')}
             </Text>
             <Text size="sm" color="textSecondary" style={styles.note}>
@@ -113,7 +113,9 @@ function BackupContentPanelView({
     );
 }
 
-const showBackupContentPanel = definePanel(BackupContentPanelView);
+const showBackupContentPanel = definePanel(BackupContentPanelView, {
+    variant: 'editorial',
+});
 
 function BackupExportPanelView({
     close,
@@ -135,6 +137,7 @@ function BackupExportPanelView({
         <View style={styles.exportRoot}>
             <Text
                 size="xl"
+                font="editorial"
                 weight="bold"
                 lineHeight="tight"
                 style={styles.exportTitle}
@@ -168,7 +171,9 @@ function BackupExportPanelView({
 }
 
 /** 导出备份面板：`await showBackupExportPanel()` → 去处与内容选择，取消 / 返回键 / backdrop 为 undefined */
-export const showBackupExportPanel = definePanel(BackupExportPanelView);
+export const showBackupExportPanel = definePanel(BackupExportPanelView, {
+    variant: 'editorial',
+});
 
 const styles = StyleSheet.create({
     root: {

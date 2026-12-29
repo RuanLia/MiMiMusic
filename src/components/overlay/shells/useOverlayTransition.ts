@@ -19,9 +19,11 @@ import { duration, easing } from '@/design';
 export function useOverlayTransition({
     present,
     onExited,
+    durationMs = duration.base,
 }: {
     present: boolean;
     onExited?: () => void;
+    durationMs?: number;
 }): SharedValue<number> {
     const progress = useSharedValue(0);
     // 是否曾进场：没进场过（如调用方延迟到就绪才置 present）就 present=false 不该误触发退场卸载
@@ -30,7 +32,7 @@ export function useOverlayTransition({
         if (present) {
             hasStartedEntrance.current = true;
             progress.value = withTiming(1, {
-                duration: duration.base,
+                duration: durationMs,
                 easing: easing.standard,
             });
             return;
@@ -40,13 +42,13 @@ export function useOverlayTransition({
         }
         progress.value = withTiming(
             0,
-            { duration: duration.base, easing: easing.standard },
+            { duration: durationMs, easing: easing.standard },
             finished => {
                 if (finished && onExited) {
                     scheduleOnRN(onExited);
                 }
             },
         );
-    }, [present, progress, onExited]);
+    }, [present, progress, onExited, durationMs]);
     return progress;
 }

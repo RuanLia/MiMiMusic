@@ -31,4 +31,6 @@ function PluginDetailsPanelView({
 }
 
 /** 插件详情 Panel：core-aware 聚合入口，只收 platform，内部 live 读 + 命令落盘 */
-export const showPluginDetailsPanel = definePanel(PluginDetailsPanelView);
+export const showPluginDetailsPanel = definePanel(PluginDetailsPanelView, {
+    variant: 'editorial',
+});

@@ -44,6 +44,8 @@ export interface OverlayOptions {
 
 /** Panel 壳专属注册选项（Dialog / FullScreen 不适用；与「打开行为」OverlayOpenOptions 分开） */
 export interface PanelOptions extends OverlayOptions {
+    /** 仅显式指定的目录面板使用纸面皮肤；默认壳不变。 */
+    variant?: 'default' | 'editorial';
     /**
      * 竖屏 Panel 的键盘避让行为，默认 'avoid'
      * - 'avoid'：键盘弹起时面板避让（整体上移；长面板另收缩 maxHeight 防标题顶出）——输入框在底部/中部时用

@@ -13,6 +13,21 @@ export const fontSize = {
     xl: 20,
     '2xl': 24,
     '3xl': 30,
+    editorialTitle: 126,
+    editorialTitleMedium: 72,
+    editorialTitleLong: 48,
+    editorialTitleCompact: 56,
+    editorialName: 52,
+    editorialLyric: 21,
+    editorialBody: 16,
+    editorialCaption: 14,
+    editorialKicker: 11,
+    editorialTimer: 46,
+    editorialIndex: 10,
+    editorialStamp: 10.5,
+    editorialProfile: 22,
+    editorialInitial: 27,
+    editorialHeading: 23,
 } as const;
 
 /**
@@ -24,10 +39,12 @@ export const fontWeight = {
     regular: '400',
     medium: '500',
     bold: '700',
+    black: '900',
 } as const satisfies Record<string, TextStyle['fontWeight']>;
 
 /** 行高倍率（乘字号得绝对行高；RN lineHeight 收绝对 dp，故不直接叫 lineHeight 以防误用） */
 export const lineHeightMultiplier = {
+    display: 1.12,
     tight: 1.25,
     normal: 1.4,
     relaxed: 1.6,

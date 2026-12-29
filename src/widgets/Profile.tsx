@@ -1,6 +1,5 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { Image } from '@/components/ui/Image';
 import { Text } from '@/components/ui/Text';
@@ -9,11 +8,11 @@ import {
     resolveAvatarUri,
     useConfig,
 } from '@/core/config';
-import { layout, mixSrgb, radius, space, useColors } from '@/design';
+import { editorial, space, useColors } from '@/design';
 import { useT } from '@/i18n';
 
 interface ProfileAvatarProps {
-    /** 预览草稿：undefined 沿用已保存头像，null 恢复默认。 */
+    /** 设置页预览：undefined 沿用已保存头像，null 恢复默认。 */
     draft?: string | null;
     large?: boolean;
 }
@@ -21,16 +20,16 @@ interface ProfileAvatarProps {
 function ProfileAvatar({ draft, large }: ProfileAvatarProps) {
     const colors = useColors();
     const stored = useConfig('app.avatarPath');
+    const displayName = useConfig('app.displayName') ?? DEFAULT_DISPLAY_NAME;
     const uri = draft === undefined ? resolveAvatarUri(stored) : draft;
     const [failed, setFailed] = useState<string>();
-    const size = layout.listRowMinHeight + (large ? space.lg : 0);
-    const teal = mixSrgb(colors.success, colors.info, 0.4);
+    const size = editorial.drawerAvatar + (large ? space.lg : 0);
     return (
-        <LinearGradient
-            colors={[teal, mixSrgb(teal, colors.coverVeil, 0.55)]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={[styles.avatar, { width: size, height: size }]}
+        <View
+            style={[
+                styles.avatar,
+                { width: size, height: size, backgroundColor: colors.text },
+            ]}
         >
             {uri && uri !== failed ? (
                 <Image
@@ -42,14 +41,15 @@ function ProfileAvatar({ draft, large }: ProfileAvatarProps) {
             ) : (
                 <Text
                     accessible={false}
-                    size={large ? '3xl' : '2xl'}
-                    weight="bold"
-                    color="coverText"
+                    size={large ? '3xl' : 'editorialInitial'}
+                    weight="black"
+                    font="editorial"
+                    color="background"
                 >
-                    {DEFAULT_DISPLAY_NAME[0]}
+                    {Array.from(displayName)[0]}
                 </Text>
             )}
-        </LinearGradient>
+        </View>
     );
 }
 
@@ -57,34 +57,35 @@ function ProfileBadge() {
     const colors = useColors();
     const t = useT();
     return (
-        <LinearGradient
-            colors={[
-                mixSrgb(colors.warning, colors.knob, 0.55),
-                colors.warning,
-            ]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={styles.badge}
-        >
-            <Text color="onWarning" size="xs" weight="bold" numberOfLines={1}>
+        <View style={[styles.badge, { borderColor: colors.danger }]}>
+            <Text
+                size="editorialStamp"
+                weight="black"
+                color="danger"
+                style={styles.stampText}
+                numberOfLines={1}
+            >
                 {t('home.drawer.badge')}
             </Text>
-        </LinearGradient>
+        </View>
     );
 }
 
 const styles = StyleSheet.create({
     avatar: {
-        borderRadius: radius.full,
+        borderRadius: editorial.coverRadius,
         overflow: 'hidden',
         alignItems: 'center',
         justifyContent: 'center',
     },
     badge: {
-        borderRadius: radius.full,
-        paddingHorizontal: space.sm,
-        paddingVertical: space.xs,
+        borderRadius: editorial.stampRadius,
+        borderWidth: editorial.heavyRule,
+        paddingHorizontal: editorial.drawerStampInset,
+        paddingVertical: editorial.drawerStampPadding,
+        transform: [{ rotate: editorial.drawerStampRotation }],
     },
+    stampText: { letterSpacing: editorial.drawerStampTracking },
 });
 
 export { ProfileAvatar, ProfileBadge };

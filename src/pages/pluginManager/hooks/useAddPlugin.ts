@@ -41,6 +41,7 @@ export function useAddPlugin(): { promptAdd: () => void; installing: boolean } {
 
     const promptAdd = useCallback(() => {
         showActionSheetPanel({
+            variant: 'editorial',
             title: t('pluginManager.add.title'),
             items: [
                 {
@@ -63,6 +64,7 @@ export function useAddPlugin(): { promptAdd: () => void; installing: boolean } {
 /** URL 安装：在 panel 内校验；通过后关闭 panel，交由全局 busy 编排后台执行，busy 时保留 panel 提示 */
 function promptUrlInstall(): void {
     showTextPromptPanel<void>({
+        variant: 'editorial',
         title: t('pluginManager.add.enterUrl'),
         placeholder: t('pluginManager.add.urlExample'),
         autoCapitalize: 'none',

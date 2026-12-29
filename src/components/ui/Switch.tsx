@@ -21,6 +21,8 @@ import {
     opacity,
     radius,
     useColors,
+    editorial,
+    useEditorialSecondary,
 } from '@/design';
 import { colord } from '@/utils/color';
 
@@ -57,6 +59,7 @@ export function Switch({
     style,
 }: SwitchProps) {
     const colors = useColors();
+    const secondary = useEditorialSecondary();
     // progress 1=开 0=关；同步驱 thumb 平移 + 轨道底色
     const progress = useSharedValue(checked ? 1 : 0);
     useEffect(() => {
@@ -116,15 +119,32 @@ export function Switch({
             style={[
                 styles.shell,
                 dense ? styles.shellDense : null,
+                secondary && {
+                    width: editorial.switchWidth,
+                    height: dense ? editorial.switchHeight : TRACK_W,
+                },
                 disabled ? styles.disabled : null,
                 style,
             ]}
         >
-            <Animated.View style={[styles.track, trackStyle]}>
+            <Animated.View
+                style={[
+                    styles.track,
+                    secondary && {
+                        width: editorial.switchWidth,
+                        height: editorial.switchHeight,
+                    },
+                    trackStyle,
+                ]}
+            >
                 {/* thumb 恒定浅色（knob）：两态轨道底色差异大，恒色才不会在某一态糊掉 */}
                 <Animated.View
                     style={[
                         styles.thumb,
+                        secondary && {
+                            width: editorial.switchThumb,
+                            height: editorial.switchThumb,
+                        },
                         { backgroundColor: colors.knob },
                         thumbShadow,
                         thumbStyle,

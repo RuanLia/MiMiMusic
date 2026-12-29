@@ -3,7 +3,14 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { usePressFade } from '@/components/hooks/usePressFade';
-import { layout, opacity, space, useColors } from '@/design';
+import {
+    editorial,
+    layout,
+    opacity,
+    space,
+    useColors,
+    useEditorialSecondary,
+} from '@/design';
 
 interface ListItemProps {
     /** 前导槽位：序号 / 图标 / 状态指示；不传即不渲染、不占位 */
@@ -55,6 +62,7 @@ export function ListItem({
     disabled = false,
 }: ListItemProps) {
     const colors = useColors();
+    const secondary = useEditorialSecondary();
     const { overlayStyle, onPressIn, onPressOut } = usePressFade();
     const interactive = onPress != null || onLongPress != null;
 
@@ -90,13 +98,25 @@ export function ListItem({
     );
 
     // 存在独立尾部槽时收窄主体右侧内边距为其留位；内联尾部由主体全内边距统一右 gutter
-    const bodyStyle = externalTrailing ? styles.bodyPadEnd : styles.bodyPadFull;
+    const bodyStyle = secondary
+        ? null
+        : externalTrailing
+        ? styles.bodyPadEnd
+        : styles.bodyPadFull;
 
     return (
         <View
             style={[
                 styles.row,
                 dense ? styles.rowDense : null,
+                secondary
+                    ? {
+                          minHeight: editorial.sectionRowHeight,
+                          marginHorizontal: editorial.gutter,
+                          borderBottomWidth: editorial.rule,
+                          borderBottomColor: colors.border,
+                      }
+                    : null,
                 selected ? { backgroundColor: colors.primarySoft } : null,
                 disabled ? { opacity: opacity.disabled } : null,
             ]}

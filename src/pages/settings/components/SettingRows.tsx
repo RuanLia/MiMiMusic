@@ -3,12 +3,14 @@
  * 直接绑 core/config，故只能作页私有组件（components/ 是纯 UI 层、禁 import core）
  * 三种行都整行可点：尾部一律走 trailingInline 进入行主体 Pressable，行内无死区
  */
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Icon } from '@/components/ui/Icon';
 import { ListItem } from '@/components/ui/ListItem';
 import { Switch } from '@/components/ui/Switch';
 import { Text } from '@/components/ui/Text';
 import { config, useConfig } from '@/core/config';
+import { space } from '@/design';
 import { useT } from '@/i18n';
 import { showActionSheetPanel } from '@/widgets/overlays/ActionSheetPanel';
 
@@ -33,9 +35,27 @@ type ScalarConfigKey = {
 /** 副标题：只在后果无法从标题直接推断时给（如「关闭时自动跳到下一首」） */
 function subtitleOf(text: string | undefined): ReactElement | undefined {
     return text === undefined ? undefined : (
-        <Text size="sm" color="textSecondary">
+        <Text size="xs" color="textSecondary">
             {text}
         </Text>
+    );
+}
+
+function SettingTail({ value, lines = 1 }: { value?: string; lines?: number }) {
+    return (
+        <View style={styles.tail}>
+            {value !== undefined ? (
+                <Text
+                    size="sm"
+                    color="textSecondary"
+                    style={styles.value}
+                    numberOfLines={lines}
+                >
+                    {value}
+                </Text>
+            ) : null}
+            <Icon name="chevron-right" size="sm" color="textSecondary" />
+        </View>
     );
 }
 
@@ -59,7 +79,11 @@ export function ControlledSwitchRow({
 }: ControlledSwitchRowProps) {
     return (
         <ListItem
-            title={<Text>{label}</Text>}
+            title={
+                <Text size="editorialBody" weight="medium">
+                    {label}
+                </Text>
+            }
             subtitle={subtitleOf(description)}
             // 尾部走 inline 进入行主体 Pressable：外置 trailing 的右 gutter 与开关上下留白
             // 都落在普通 View 上、点不动，那样整行可点是有死角的
@@ -128,22 +152,18 @@ export function ControlledChoiceRow<V extends string | number | boolean>({
     const currentLabel = options.find(option => option.value === value)?.label;
     return (
         <ListItem
-            title={<Text>{label}</Text>}
-            subtitle={subtitleOf(description)}
-            trailing={
-                // 尾部限宽（见 ListItem），长档位名（多见于英文）换到第二行
-                <Text
-                    color="textSecondary"
-                    numberOfLines={2}
-                    style={styles.value}
-                >
-                    {currentLabel ?? ''}
+            title={
+                <Text size="editorialBody" weight="medium">
+                    {label}
                 </Text>
             }
+            subtitle={subtitleOf(description)}
+            trailing={<SettingTail value={currentLabel} lines={2} />}
             trailingInline
             dense={description === undefined}
             onPress={() =>
                 showActionSheetPanel({
+                    variant: 'editorial',
                     title: label,
                     items: options.map(option => ({
                         label: option.label,
@@ -219,16 +239,13 @@ export function ActionRow({
     const t = useT();
     return (
         <ListItem
-            title={<Text>{label}</Text>}
-            subtitle={subtitleOf(description)}
-            trailing={
-                value === undefined ? undefined : (
-                    // 单行截断：预设名来自设备，OEM 可能给很长的名字，换行会把 dense 行撑变形
-                    <Text color="textSecondary" numberOfLines={1}>
-                        {value}
-                    </Text>
-                )
+            title={
+                <Text size="editorialBody" weight="medium">
+                    {label}
+                </Text>
             }
+            subtitle={subtitleOf(description)}
+            trailing={<SettingTail value={value} />}
             trailingInline
             dense={description === undefined}
             busy={busy}
@@ -246,7 +263,9 @@ export function ActionRow({
 
 const styles = StyleSheet.create({
     // 换成两行时右对齐，贴住行的右缘
+    tail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
     value: {
+        flexShrink: 1,
         textAlign: 'right',
     },
 });

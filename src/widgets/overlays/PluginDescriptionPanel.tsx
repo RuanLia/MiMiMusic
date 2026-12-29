@@ -85,7 +85,8 @@ function PluginDescriptionPanelView({
         >
             <View style={styles.header}>
                 <Text
-                    size="lg"
+                    size="xl"
+                    font="editorial"
                     weight="bold"
                     numberOfLines={1}
                     accessibilityRole="header"
@@ -139,4 +140,5 @@ const styles = StyleSheet.create({
 /** 插件说明阅读 Panel：只收 platform，内部 live 读 description 交受限 Markdown 渲染 */
 export const showPluginDescriptionPanel = definePanel(
     PluginDescriptionPanelView,
+    { variant: 'editorial' },
 );

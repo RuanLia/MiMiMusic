@@ -33,9 +33,13 @@ function SystemModeSection({
     return (
         <View>
             <ListItem
-                title={<Text>{t('appearance.mode.followSystem')}</Text>}
+                title={
+                    <Text size="editorialBody" weight="medium">
+                        {t('appearance.mode.followSystem')}
+                    </Text>
+                }
                 subtitle={
-                    <Text size="sm" color="textSecondary">
+                    <Text size="xs" color="textSecondary">
                         {t('appearance.mode.followSystemHint')}
                     </Text>
                 }
@@ -84,7 +88,11 @@ function SlotRow({
     const name = pack ? themePackName(pack, t) : '';
     return (
         <ListItem
-            title={<Text>{label}</Text>}
+            title={
+                <Text size="editorialBody" weight="medium">
+                    {label}
+                </Text>
+            }
             trailing={
                 <View style={styles.trailing}>
                     <Text size="sm" color="textSecondary" numberOfLines={1}>

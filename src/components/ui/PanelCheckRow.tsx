@@ -2,7 +2,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Text } from '@/components/ui/Text';
-import { layout, space } from '@/design';
+import {
+    editorial,
+    layout,
+    space,
+    useColors,
+    useEditorialSecondary,
+} from '@/design';
 
 interface PanelCheckRowProps {
     checked: boolean;
@@ -24,10 +30,19 @@ export function PanelCheckRow({
     accessibilityLabel,
     accessibilityHint,
 }: PanelCheckRowProps) {
+    const colors = useColors();
+    const secondary = useEditorialSecondary();
     return (
         <Pressable
             onPress={onPress}
-            style={styles.row}
+            style={[
+                styles.row,
+                secondary && {
+                    minHeight: editorial.sectionRowHeight,
+                    borderBottomWidth: editorial.rule,
+                    borderBottomColor: colors.border,
+                },
+            ]}
             accessibilityRole="checkbox"
             accessibilityState={{ checked }}
             accessibilityLabel={accessibilityLabel ?? label}
@@ -35,9 +50,9 @@ export function PanelCheckRow({
         >
             <Checkbox checked={checked} />
             <View style={styles.copy}>
-                <Text>{label}</Text>
+                <Text size={secondary ? 'editorialBody' : 'md'}>{label}</Text>
                 {description ? (
-                    <Text size="sm" color="textSecondary">
+                    <Text size={secondary ? 'xs' : 'sm'} color="textSecondary">
                         {description}
                     </Text>
                 ) : null}

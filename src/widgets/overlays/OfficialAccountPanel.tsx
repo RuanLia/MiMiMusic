@@ -23,7 +23,8 @@ function OfficialAccountPanelView({ close }: OverlayProps<void, void>) {
         <View>
             <View style={styles.header}>
                 <Text
-                    size="lg"
+                    size="xl"
+                    font="editorial"
                     weight="bold"
                     numberOfLines={1}
                     accessibilityRole="header"
@@ -81,4 +82,6 @@ const styles = StyleSheet.create({
 });
 
 /** 公众号二维码面板：无参，页面上两个入口打开的是同一个面 */
-export const showOfficialAccountPanel = definePanel(OfficialAccountPanelView);
+export const showOfficialAccountPanel = definePanel(OfficialAccountPanelView, {
+    variant: 'editorial',
+});

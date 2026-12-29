@@ -837,6 +837,17 @@
         "toastUncaught": "Something went wrong. See About → Error log"
     },
     "home": {
+        "editorial": {
+            "brand": "Mimi Music",
+            "library": "My music library",
+            "libraryIssue": "MY LIBRARY · No.02",
+            "discoverIssue": "DISCOVER · No.01",
+            "track": "TRACK {number} · {source}",
+            "artist": "ARTIST",
+            "source": "SOURCE",
+            "byline": "{artist} · {source}",
+            "liked": "Liked"
+        },
         "discovery": {
             "search": "Search songs, playlists and artists by source",
             "playlists": "Recommended playlists",
@@ -897,6 +908,12 @@
             "batchManage": "Batch manage"
         },
         "drawer": {
+            "brand": "Mimi Music",
+            "contents": "Contents",
+            "index": "INDEX",
+            "configuration": "Configuration",
+            "preferences": "Preferences",
+            "application": "Application",
             "badge": "Lifetime SVIP",
             "theme": "Theme",
             "language": "Language",
@@ -1135,6 +1152,7 @@
             "builtinLight": "Light",
             "builtinDark": "Dark",
             "create": "New theme",
+            "badge": { "current": "In use", "day": "Day", "night": "Night", "both": "Both" },
             "createTitle": "New theme",
             "defaultName": "My theme",
             "copyName": "{name} copy",

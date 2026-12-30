@@ -21,7 +21,7 @@ A personal music player for Android phones.
 
 ## Device screenshots
 
-Captured on a Xiaomi Android phone during B2 testing. Profile details are obscured and lyrics are replaced with original sample text.
+Captured on a Xiaomi Android phone during B2 testing. Profile details and full-screen lyric text are blurred for privacy; the screenshots remain original device captures.
 
 | Music | Full-screen lyrics |
 |---|---|
